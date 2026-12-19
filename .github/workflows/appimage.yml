@@ -116,14 +116,14 @@ jobs:
           if command -v dnf; then
             dnf install -y --setopt=install_weak_deps=False \
               dbus-daemon dejavu-sans-fonts findutils fontconfig fribidi \
-              libglvnd-egl libglvnd-glx libICE libSM libX11 libX11-xcb libcom_err \
+              libglvnd-egl libglvnd-gles libglvnd-glx libICE libSM libX11 libX11-xcb libcom_err \
               mesa-dri-drivers mesa-libEGL mesa-libgbm procps-ng shared-mime-info \
               xorg-x11-server-Xvfb xwininfo xorg-x11-xauth
           else
             apt-get update
             apt-get install -y --no-install-recommends \
               dbus-daemon fonts-dejavu-core fontconfig libcom-err2 libegl1 libfribidi0 \
-              libgbm1 libgl1 libgl1-mesa-dri libgmp10 libgpg-error0 libice6 libsm6 \
+              libgbm1 libgl1 libgl1-mesa-dri libgles2 libgmp10 libgpg-error0 libice6 libsm6 \
               libx11-6 libx11-xcb1 procps shared-mime-info x11-utils xauth xvfb
           fi
 

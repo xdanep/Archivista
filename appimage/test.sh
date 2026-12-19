@@ -31,7 +31,9 @@ cat > page.ps <<'PS'
 %!PS
 /Helvetica findfont 30 scalefont setfont 72 700 moveto (Archivista) show showpage
 PS
-sh run sh -c 'command -v gs qpdf' | grep -c "^$APPDIR/" | grep -qx 2
+for program in gs qpdf; do
+    sh run sh -c "command -v $program" | grep "^$APPDIR/"
+done
 sh run gs -q -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -sOutputFile=page.pdf page.ps
 sh run qpdf page.pdf --rotate=+90 rotated.pdf
 sh run qpdf --check rotated.pdf
