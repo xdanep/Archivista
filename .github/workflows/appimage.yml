@@ -25,7 +25,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             adwaita-icon-theme build-essential ca-certificates curl \
-            desktop-file-utils dpkg-dev file fonts-urw-base35 gettext ghostscript git \
+            desktop-file-utils dpkg-dev file fonts-droid-fallback fonts-urw-base35 gettext ghostscript git \
             language-pack-gnome-es libadwaita-1-dev libgtk-4-dev librsvg2-common \
             poppler-data qpdf shared-mime-info
 
