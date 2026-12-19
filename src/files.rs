@@ -100,12 +100,25 @@ pub fn local_pdfs(files: &[gio::File], toasts: &adw::ToastOverlay) -> Vec<PathBu
     paths
 }
 
-/// Cheap check by file name; qpdf validates the contents later.
+/// Cheap check by file name, or by type for names without the extension; qpdf
+/// validates the contents later.
 fn local_pdf(file: &gio::File) -> Option<PathBuf> {
     file.path().filter(|path| {
         path.extension()
             .is_some_and(|extension| extension.eq_ignore_ascii_case("pdf"))
+            || has_pdf_type(file)
     })
+}
+
+fn has_pdf_type(file: &gio::File) -> bool {
+    file.query_info(
+        gio::FILE_ATTRIBUTE_STANDARD_CONTENT_TYPE,
+        gio::FileQueryInfoFlags::NONE,
+        gio::Cancellable::NONE,
+    )
+    .ok()
+    .and_then(|info| info.content_type())
+    .is_some_and(|kind| gio::content_type_is_a(&kind, "application/pdf"))
 }
 
 /// The last component of a path, for display.
@@ -127,6 +140,12 @@ mod tests {
         assert!(path("/tmp/A & B.PDF").is_some());
         assert!(path("/tmp/a.png").is_none());
         assert!(path("/tmp/pdf").is_none());
+
+        let folder = tempfile::tempdir().unwrap();
+        let unnamed = folder.path().join("document");
+        std::fs::write(&unnamed, "%PDF-1.5\n").unwrap();
+        assert!(local_pdf(&gio::File::for_path(unnamed)).is_some());
+
         assert!(local_pdf(&gio::File::for_uri("https://example.com/a.pdf")).is_none());
     }
 }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-19 16:41-0600\n"
+"POT-Creation-Date: 2026-12-19 17:13-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,7 +31,7 @@ msgstr ""
 msgid "Compress, split, merge and rotate PDF files"
 msgstr ""
 
-#: data/io.github.xdanep.Archivista.desktop:11
+#: data/io.github.xdanep.Archivista.desktop:12
 msgid "pdf;compress;split;merge;join;rotate;pages;"
 msgstr ""
 
@@ -76,6 +76,10 @@ msgid "Rotate with a preview"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:66
+msgid "You can now open PDF files with Archivista from the file manager."
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:72
 msgid "First version of Archivista."
 msgstr ""
 
@@ -517,51 +521,47 @@ msgstr ""
 msgid "Turn the pages of a PDF file"
 msgstr ""
 
-#: src/window.rs:124
+#: src/window.rs:136
 msgid "Wait for the current task to finish"
 msgstr ""
 
-#: src/window.rs:138
+#: src/window.rs:150
 msgid "_Open Files…"
 msgstr ""
 
-#: src/window.rs:148
+#: src/window.rs:160
 msgid "Drag and drop PDF files here"
 msgstr ""
 
-#: src/window.rs:154
+#: src/window.rs:166
 #, python-brace-format
-msgid "_About {app}"
+msgid "About {app}"
 msgstr ""
 
-#: src/window.rs:159
-msgid "Main Menu"
-msgstr ""
-
-#: src/window.rs:188
+#: src/window.rs:194
 #, python-brace-format
 msgid "{count} file"
 msgid_plural "{count} files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/window.rs:200
+#: src/window.rs:206
 msgid "What do you want to do?"
 msgstr ""
 
-#: src/window.rs:210
+#: src/window.rs:216
 msgid "Only available for a single file"
 msgstr ""
 
-#: src/window.rs:241
+#: src/window.rs:247
 msgid "Tools"
 msgstr ""
 
 #. Translators: write your name here, and optionally your website or email.
-#: src/window.rs:268
+#: src/window.rs:274
 msgid "translator-credits"
 msgstr ""
 
-#: src/window.rs:273
+#: src/window.rs:279
 msgid "Based on"
 msgstr ""

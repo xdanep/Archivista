@@ -113,6 +113,18 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
     window
 }
 
+/// Shows the tools for files that come from outside, such as the file manager.
+pub fn open(window: &adw::ApplicationWindow, files: &[gio::File]) {
+    let toasts = window.content().and_downcast::<adw::ToastOverlay>();
+    let navigation = toasts
+        .as_ref()
+        .and_then(|toasts| toasts.child())
+        .and_downcast::<adw::NavigationView>();
+    if let (Some(navigation), Some(toasts)) = (navigation, toasts) {
+        show_tools(&navigation, &toasts, files);
+    }
+}
+
 /// Shows the tools for the given files, replacing any previous selection.
 fn show_tools(navigation: &adw::NavigationView, toasts: &adw::ToastOverlay, files: &[gio::File]) {
     // A page that cannot be left has a running task.
@@ -149,20 +161,14 @@ fn welcome_page() -> adw::NavigationPage {
         .child(&button)
         .build();
 
-    let menu = gio::Menu::new();
-    menu.append(
-        Some(&gettext_f("_About {app}", &[("app", APP_NAME)])),
-        Some("win.about"),
-    );
-    let menu_button = gtk::MenuButton::builder()
-        .icon_name("open-menu-symbolic")
-        .tooltip_text(gettext("Main Menu"))
-        .menu_model(&menu)
-        .primary(true)
+    let about = gtk::Button::builder()
+        .icon_name("help-about-symbolic")
+        .tooltip_text(gettext_f("About {app}", &[("app", APP_NAME)]))
+        .action_name("win.about")
         .build();
 
     let header = adw::HeaderBar::builder().show_title(false).build();
-    header.pack_end(&menu_button);
+    header.pack_start(&about);
 
     let page = page(APP_NAME, &header, &content);
     page.set_tag(Some("welcome"));

@@ -60,6 +60,12 @@
   </screenshots>
 
   <releases>
+    <release version="0.1.1" date="2026-12-19">
+      <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.1.1</url>
+      <description>
+        <p>You can now open PDF files with Archivista from the file manager.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-19">
       <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.1.0</url>
       <description>
