@@ -8,6 +8,7 @@ use gtk::{gdk, gio, glib};
 use crate::{
     backend, files,
     task::{self, Job},
+    widgets,
 };
 
 pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPage {
@@ -33,12 +34,7 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
         .build();
     group.add(&list);
 
-    let button = gtk::Button::builder()
-        .label("_Merge…")
-        .use_underline(true)
-        .halign(gtk::Align::Center)
-        .css_classes(["pill", "suggested-action"])
-        .build();
+    let button = widgets::action_button("_Merge…");
     let button_group = adw::PreferencesGroup::new();
     button_group.add(&button);
 

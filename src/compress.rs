@@ -12,6 +12,7 @@ use gtk::glib;
 use crate::{
     backend::{self, Quality},
     task::{self, Job},
+    widgets,
 };
 
 const QUALITIES: [(Quality, &str, &str); 4] = [
@@ -31,14 +32,19 @@ const QUALITIES: [(Quality, &str, &str); 4] = [
 
 pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
     let quality = Rc::new(Cell::new(Quality::Ebook));
-    let button = gtk::Button::builder()
-        .label("_Compress…")
-        .use_underline(true)
-        .halign(gtk::Align::Center)
-        .css_classes(["pill", "suggested-action"])
-        .build();
+    let button = widgets::action_button("_Compress…");
+    let button_group = adw::PreferencesGroup::new();
+    button_group.add(&button);
 
-    let options = options(&quality, &button);
+    let options = adw::PreferencesPage::new();
+    options.add(&widgets::radio_group(
+        "Quality",
+        &QUALITIES,
+        &quality,
+        || {},
+    ));
+    options.add(&button_group);
+
     let (page, runner) = task::page("Compress", "Compressing…", &options, toasts);
 
     button.connect_clicked(move |_| {
@@ -60,45 +66,6 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
     });
 
     page
-}
-
-fn options(quality: &Rc<Cell<Quality>>, button: &gtk::Button) -> adw::PreferencesPage {
-    let group = adw::PreferencesGroup::builder().title("Quality").build();
-
-    let mut first: Option<gtk::CheckButton> = None;
-    for (value, title, subtitle) in QUALITIES {
-        let check = gtk::CheckButton::builder()
-            .active(value == quality.get())
-            .valign(gtk::Align::Center)
-            .build();
-        check.set_group(first.as_ref());
-        check.connect_toggled(glib::clone!(
-            #[strong]
-            quality,
-            move |check| {
-                if check.is_active() {
-                    quality.set(value);
-                }
-            }
-        ));
-
-        let row = adw::ActionRow::builder()
-            .title(title)
-            .subtitle(subtitle)
-            .activatable_widget(&check)
-            .build();
-        row.add_prefix(&check);
-        group.add(&row);
-        first.get_or_insert(check);
-    }
-
-    let button_group = adw::PreferencesGroup::new();
-    button_group.add(button);
-
-    let content = adw::PreferencesPage::new();
-    content.add(&group);
-    content.add(&button_group);
-    content
 }
 
 fn suggested_name(input: &Path) -> String {

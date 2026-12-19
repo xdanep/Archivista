@@ -5,7 +5,7 @@ use std::{path::PathBuf, rc::Rc};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use crate::{APP_ID, APP_NAME, compress, files, merge};
+use crate::{APP_ID, APP_NAME, compress, files, merge, split};
 
 enum ToolKind {
     Compress,
@@ -34,7 +34,7 @@ const TOOLS: [Tool; 4] = [
     Tool {
         kind: ToolKind::Split,
         title: "Split",
-        description: "Extract a page range or every page",
+        description: "Extract pages or divide a PDF into several",
         icon: "edit-cut-symbolic",
         multiple: false,
     },
@@ -214,7 +214,8 @@ fn tools_page(
                 let page = match tool.kind {
                     ToolKind::Compress => compress::page(paths[0].clone(), &toasts),
                     ToolKind::Merge => merge::page(&paths, &toasts),
-                    ToolKind::Split | ToolKind::Rotate => tool_page(tool),
+                    ToolKind::Split => split::page(paths[0].clone(), &toasts),
+                    ToolKind::Rotate => tool_page(tool),
                 };
                 navigation.push(&page);
             }

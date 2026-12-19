@@ -16,7 +16,7 @@ use std::{
 use gtk::{gio, glib};
 use tempfile::NamedTempFile;
 
-use crate::files;
+use crate::{files, ranges::PageRange};
 
 const QPDF: &str = "qpdf";
 const GHOSTSCRIPT: &str = "gs";
@@ -167,7 +167,90 @@ pub async fn merge(inputs: &[PathBuf], output: &Path) -> Result<u32, Error> {
     Ok(pages)
 }
 
-async fn page_count(file: &Path) -> Result<u32, Error> {
+/// Saves a range of pages as a new file.
+pub async fn extract(input: &Path, range: PageRange, output: &Path) -> Result<(), Error> {
+    let result = Output::new(output)?;
+    write_range(input, range, result.file.path()).await?;
+    result.save()?;
+    Ok(())
+}
+
+/// Saves each range in the folder, with the name in the same position.
+pub async fn split_ranges(
+    input: &Path,
+    ranges: &[PageRange],
+    names: &[String],
+    folder: &Path,
+) -> Result<(), Error> {
+    let staging = staging_folder(folder)?;
+    for (range, name) in ranges.iter().zip(names) {
+        write_range(input, *range, &staging.path().join(name)).await?;
+    }
+    for name in names {
+        fs::rename(staging.path().join(name), folder.join(name))?;
+    }
+    Ok(())
+}
+
+/// Saves each page in the folder, with the name in the same position.
+pub async fn split_pages(input: &Path, names: &[String], folder: &Path) -> Result<(), Error> {
+    let staging = staging_folder(folder)?;
+    // qpdf replaces "%d" with the page number, padded with zeros. The path is
+    // relative because the name of the folder may contain it too.
+    let args = [
+        "--split-pages".as_ref(),
+        input.as_os_str(),
+        "%d.pdf".as_ref(),
+    ];
+    let run = run(QPDF, &args, Some(staging.path())).await?;
+
+    let mut pages: Vec<PathBuf> = fs::read_dir(staging.path())?
+        .map(|entry| Ok(entry?.path()))
+        .collect::<io::Result<_>>()?;
+    pages.sort();
+    if !matches!(run.status, 0 | 3) || pages.len() != names.len() {
+        return Err(Error::Failed {
+            program: QPDF,
+            details: String::new(),
+        });
+    }
+
+    for (page, name) in pages.iter().zip(names) {
+        fs::rename(page, folder.join(name))?;
+    }
+    Ok(())
+}
+
+async fn write_range(input: &Path, range: PageRange, output: &Path) -> Result<(), Error> {
+    let pages = range.to_string();
+    let args = [
+        input.as_os_str(),
+        "--pages".as_ref(),
+        ".".as_ref(),
+        pages.as_ref(),
+        "--".as_ref(),
+        output.as_os_str(),
+    ];
+    let run = run(QPDF, &args, None).await?;
+
+    if !matches!(run.status, 0 | 3) || page_count(output).await? != range.len() {
+        return Err(Error::Failed {
+            program: QPDF,
+            details: String::new(),
+        });
+    }
+    Ok(())
+}
+
+/// A temporary folder next to the final files, so that nothing is replaced
+/// until all of them are ready.
+fn staging_folder(folder: &Path) -> io::Result<tempfile::TempDir> {
+    tempfile::Builder::new()
+        .prefix(".archivista-")
+        .tempdir_in(folder)
+}
+
+pub async fn page_count(file: &Path) -> Result<u32, Error> {
     let run = run(QPDF, &["--show-npages".as_ref(), file.as_os_str()], None).await?;
 
     // 3 means that qpdf found problems but could recover from them.
@@ -435,14 +518,14 @@ mod tests {
             .collect()
     }
 
-    fn lettered(path: &Path, letter: char) {
+    fn lettered(path: &Path, letter: char, pages: u32) {
         let folder = path.parent().unwrap();
         let status = Command::new(GHOSTSCRIPT)
             .current_dir(folder)
             .args(["-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite"])
             .args(["-sOutputFile=lettered.tmp", "-c"])
             .arg(format!(
-                "/Helvetica findfont 20 scalefont setfont 1 1 2 {{72 700 moveto ({letter}) show 9 string cvs show showpage}} for"
+                "/Helvetica findfont 20 scalefont setfont 1 1 {pages} {{72 700 moveto ({letter}) show 9 string cvs show showpage}} for"
             ))
             .status()
             .unwrap();
@@ -457,8 +540,8 @@ mod tests {
             folder.path().join("a 1-2.pdf"),
             folder.path().join("ñ %d.pdf"),
         );
-        lettered(&a, 'A');
-        lettered(&b, 'B');
+        lettered(&a, 'A', 2);
+        lettered(&b, 'B', 2);
 
         let inputs = [b.clone(), a.clone(), b.clone()];
         assert_eq!(wait(merge(&inputs, &a)).unwrap(), 6);
@@ -479,6 +562,70 @@ mod tests {
 
         assert!(error.to_string().starts_with("bad.pdf: "), "{error}");
         assert!(!output.exists());
+    }
+
+    #[test]
+    fn extracts_a_range_over_the_input() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("a.pdf");
+        lettered(&file, 'A', 5);
+
+        let range = PageRange { first: 2, last: 4 };
+        wait(extract(&file, range, &file)).unwrap();
+
+        assert_eq!(text(&file), "A2A3A4");
+        assert_eq!(entries(folder.path()), 1);
+    }
+
+    #[test]
+    fn splits_several_ranges() {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("100% %d");
+        fs::create_dir(&folder).unwrap();
+        let input = root.path().join("a.pdf");
+        lettered(&input, 'A', 9);
+        let ranges = crate::ranges::parse("1-3, 5, 4-9", 9).unwrap();
+        let names = ["x.pdf", "y %d.pdf", "z.pdf"].map(String::from);
+        fs::write(folder.join("x.pdf"), "old").unwrap();
+
+        wait(split_ranges(&input, &ranges, &names, &folder)).unwrap();
+
+        assert_eq!(text(&folder.join("x.pdf")), "A1A2A3");
+        assert_eq!(text(&folder.join("y %d.pdf")), "A5");
+        assert_eq!(text(&folder.join("z.pdf")), "A4A5A6A7A8A9");
+        assert_eq!(entries(&folder), 3);
+    }
+
+    #[test]
+    fn splits_every_page_in_order() {
+        let root = tempfile::tempdir().unwrap();
+        let folder = root.path().join("100% %d");
+        fs::create_dir(&folder).unwrap();
+        let input = root.path().join("a %d.pdf");
+        lettered(&input, 'A', 11);
+        let names: Vec<String> = (1..=11).map(|page| format!("p{page}.pdf")).collect();
+
+        wait(split_pages(&input, &names, &folder)).unwrap();
+
+        assert_eq!(text(&folder.join("p2.pdf")), "A2");
+        assert_eq!(text(&folder.join("p11.pdf")), "A11");
+        assert_eq!(entries(&folder), 11);
+    }
+
+    #[test]
+    fn a_failed_split_replaces_nothing() {
+        let folder = tempfile::tempdir().unwrap();
+        let input = folder.path().join("a.pdf");
+        lettered(&input, 'A', 3);
+        let ranges = [(1, 2), (3, 9)].map(|(first, last)| PageRange { first, last });
+        let names = ["x.pdf", "y.pdf"].map(String::from);
+        fs::write(folder.path().join("x.pdf"), "precious").unwrap();
+
+        assert!(wait(split_ranges(&input, &ranges, &names, folder.path())).is_err());
+
+        let kept = fs::read_to_string(folder.path().join("x.pdf")).unwrap();
+        assert_eq!(kept, "precious");
+        assert_eq!(entries(folder.path()), 2);
     }
 
     #[test]

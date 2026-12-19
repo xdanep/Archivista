@@ -4,7 +4,10 @@ mod backend;
 mod compress;
 mod files;
 mod merge;
+mod ranges;
+mod split;
 mod task;
+mod widgets;
 mod window;
 
 use adw::prelude::*;

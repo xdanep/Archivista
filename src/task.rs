@@ -14,12 +14,26 @@ use gtk::{gio, glib};
 
 use crate::{backend::Error, files, window};
 
-/// What a tool is about to save.
+/// A single file that a tool is about to save.
 pub struct Job {
     pub dialog_title: &'static str,
     pub suggested_name: String,
     pub folder: Option<PathBuf>,
     pub failure_heading: &'static str,
+}
+
+/// Several files that a tool is about to save in one folder.
+pub struct FolderJob {
+    pub dialog_title: &'static str,
+    pub names: Vec<String>,
+    pub folder: Option<PathBuf>,
+    pub failure_heading: &'static str,
+}
+
+/// Where a task writes, and which file to show when it is done.
+struct Destination {
+    path: PathBuf,
+    result: PathBuf,
 }
 
 type Handle = Rc<RefCell<Option<glib::JoinHandle<()>>>>;
@@ -85,32 +99,71 @@ impl Runner {
     where
         F: AsyncFnOnce(&Path) -> Result<String, Error> + 'static,
     {
+        let choose = async move |page: &adw::NavigationPage, toasts: &adw::ToastOverlay| {
+            let path = files::save(
+                page.root().and_downcast().as_ref(),
+                toasts,
+                job.dialog_title,
+                &job.suggested_name,
+                job.folder.as_deref(),
+            )
+            .await?;
+            Some(Destination {
+                result: path.clone(),
+                path,
+            })
+        };
+        self.start(job.failure_heading, choose, work);
+    }
+
+    /// Like `save`, but asks for a folder, and for confirmation if any of the
+    /// files is already there.
+    pub fn save_in_folder<F>(&self, job: FolderJob, work: F)
+    where
+        F: AsyncFnOnce(&Path) -> Result<String, Error> + 'static,
+    {
+        let choose = async move |page: &adw::NavigationPage, toasts: &adw::ToastOverlay| {
+            let path = files::choose_folder(
+                page.root().and_downcast().as_ref(),
+                toasts,
+                job.dialog_title,
+                job.folder.as_deref(),
+            )
+            .await?;
+            let existing = existing(&path, &job.names);
+            if !existing.is_empty() && !confirm_replace(page, &existing).await {
+                return None;
+            }
+            Some(Destination {
+                result: path.join(job.names.first()?),
+                path,
+            })
+        };
+        self.start(job.failure_heading, choose, work);
+    }
+
+    fn start<C, F>(&self, failure_heading: &'static str, choose: C, work: F)
+    where
+        C: AsyncFnOnce(&adw::NavigationPage, &adw::ToastOverlay) -> Option<Destination> + 'static,
+        F: AsyncFnOnce(&Path) -> Result<String, Error> + 'static,
+    {
         let runner = self.clone();
         let handle = glib::spawn_future_local(async move {
             let (Some(page), Some(toasts)) = (runner.page.upgrade(), runner.toasts.upgrade())
             else {
                 return;
             };
-            let parent = page.root().and_downcast::<gtk::Window>();
-            let Some(output) = files::save(
-                parent.as_ref(),
-                &toasts,
-                job.dialog_title,
-                &job.suggested_name,
-                job.folder.as_deref(),
-            )
-            .await
-            else {
+            let Some(destination) = choose(&page, &toasts).await else {
                 return;
             };
 
             runner.set_busy(true);
-            let result = work(&output).await;
+            let result = work(&destination.path).await;
             runner.set_busy(false);
 
             match result {
-                Ok(message) => toasts.add_toast(success_toast(&message, &output)),
-                Err(error) => show_error(&page, job.failure_heading, &error),
+                Ok(message) => toasts.add_toast(success_toast(&message, &destination.result)),
+                Err(error) => show_error(&page, failure_heading, &error),
             }
         });
         self.handle.replace(Some(handle));
@@ -129,6 +182,37 @@ impl Runner {
             stack.set_visible_child_name(if busy { "progress" } else { "options" });
         }
     }
+}
+
+fn existing<'a>(folder: &Path, names: &'a [String]) -> Vec<&'a str> {
+    names
+        .iter()
+        .map(String::as_str)
+        .filter(|name| folder.join(name).exists())
+        .collect()
+}
+
+async fn confirm_replace(page: &adw::NavigationPage, existing: &[&str]) -> bool {
+    let (heading, body) = match existing {
+        [name] => (
+            "Replace File?",
+            format!("“{name}” already exists in that folder. Its contents will be lost."),
+        ),
+        [name, rest @ ..] => (
+            "Replace Files?",
+            format!(
+                "“{name}” and {} more already exist in that folder. Their contents will be lost.",
+                rest.len()
+            ),
+        ),
+        [] => return true,
+    };
+    let dialog = adw::AlertDialog::new(Some(heading), Some(&body));
+    dialog.add_responses(&[("cancel", "_Cancel"), ("replace", "_Replace")]);
+    dialog.set_response_appearance("replace", adw::ResponseAppearance::Destructive);
+    dialog.set_default_response(Some("cancel"));
+    dialog.set_close_response("cancel");
+    dialog.choose_future(Some(page)).await == "replace"
 }
 
 fn progress(title: &str, cancel: &gtk::Button) -> adw::StatusPage {

@@ -44,18 +44,40 @@ pub async fn save(
     }
 
     match dialog.save_future(parent).await {
-        Ok(file) => {
-            let path = file.path();
-            if path.is_none() {
-                toasts.add_toast(adw::Toast::new("Choose a local folder"));
-            }
-            path
-        }
+        Ok(file) => local_path(&file, toasts),
         Err(error) => {
             report(&error, toasts);
             None
         }
     }
+}
+
+pub async fn choose_folder(
+    parent: Option<&gtk::Window>,
+    toasts: &adw::ToastOverlay,
+    title: &str,
+    initial: Option<&Path>,
+) -> Option<PathBuf> {
+    let dialog = gtk::FileDialog::builder().title(title).build();
+    if let Some(folder) = initial {
+        dialog.set_initial_folder(Some(&gio::File::for_path(folder)));
+    }
+
+    match dialog.select_folder_future(parent).await {
+        Ok(folder) => local_path(&folder, toasts),
+        Err(error) => {
+            report(&error, toasts);
+            None
+        }
+    }
+}
+
+fn local_path(file: &gio::File, toasts: &adw::ToastOverlay) -> Option<PathBuf> {
+    let path = file.path();
+    if path.is_none() {
+        toasts.add_toast(adw::Toast::new("Choose a local folder"));
+    }
+    path
 }
 
 fn report(error: &gtk::glib::Error, toasts: &adw::ToastOverlay) {
