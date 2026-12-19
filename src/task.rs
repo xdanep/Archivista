@@ -12,22 +12,23 @@ use std::{
 use adw::prelude::*;
 use gtk::{gio, glib};
 
+use crate::i18n::{gettext, gettext_f, ngettext_f};
 use crate::{backend::Error, files, window};
 
 /// A single file that a tool is about to save.
 pub struct Job {
-    pub dialog_title: &'static str,
+    pub dialog_title: String,
     pub suggested_name: String,
     pub folder: Option<PathBuf>,
-    pub failure_heading: &'static str,
+    pub failure_heading: String,
 }
 
 /// Several files that a tool is about to save in one folder.
 pub struct FolderJob {
-    pub dialog_title: &'static str,
+    pub dialog_title: String,
     pub names: Vec<String>,
     pub folder: Option<PathBuf>,
-    pub failure_heading: &'static str,
+    pub failure_heading: String,
 }
 
 /// Where a task writes, and which file to show when it is done.
@@ -57,7 +58,7 @@ pub fn page(
     toasts: &adw::ToastOverlay,
 ) -> (adw::NavigationPage, Runner) {
     let cancel = gtk::Button::builder()
-        .label("_Cancel")
+        .label(gettext("_Cancel"))
         .use_underline(true)
         .halign(gtk::Align::Center)
         .css_classes(["pill"])
@@ -103,7 +104,7 @@ impl Runner {
             let path = files::save(
                 page.root().and_downcast().as_ref(),
                 toasts,
-                job.dialog_title,
+                &job.dialog_title,
                 &job.suggested_name,
                 job.folder.as_deref(),
             )
@@ -126,7 +127,7 @@ impl Runner {
             let path = files::choose_folder(
                 page.root().and_downcast().as_ref(),
                 toasts,
-                job.dialog_title,
+                &job.dialog_title,
                 job.folder.as_deref(),
             )
             .await?;
@@ -142,7 +143,7 @@ impl Runner {
         self.start(job.failure_heading, choose, work);
     }
 
-    fn start<C, F>(&self, failure_heading: &'static str, choose: C, work: F)
+    fn start<C, F>(&self, failure_heading: String, choose: C, work: F)
     where
         C: AsyncFnOnce(&adw::NavigationPage, &adw::ToastOverlay) -> Option<Destination> + 'static,
         F: AsyncFnOnce(&Path) -> Result<String, Error> + 'static,
@@ -163,7 +164,7 @@ impl Runner {
 
             match result {
                 Ok(message) => toasts.add_toast(success_toast(&message, &destination.result)),
-                Err(error) => show_error(&page, failure_heading, &error),
+                Err(error) => show_error(&page, &failure_heading, &error),
             }
         });
         self.handle.replace(Some(handle));
@@ -195,20 +196,28 @@ fn existing<'a>(folder: &Path, names: &'a [String]) -> Vec<&'a str> {
 async fn confirm_replace(page: &adw::NavigationPage, existing: &[&str]) -> bool {
     let (heading, body) = match existing {
         [name] => (
-            "Replace File?",
-            format!("“{name}” already exists in that folder. Its contents will be lost."),
+            gettext("Replace File?"),
+            gettext_f(
+                "“{name}” already exists in that folder. Its contents will be lost.",
+                &[("name", name)],
+            ),
         ),
         [name, rest @ ..] => (
-            "Replace Files?",
-            format!(
-                "“{name}” and {} more already exist in that folder. Their contents will be lost.",
-                rest.len()
+            gettext("Replace Files?"),
+            ngettext_f(
+                "“{name}” and {count} more file already exist in that folder. Their contents will be lost.",
+                "“{name}” and {count} more files already exist in that folder. Their contents will be lost.",
+                rest.len() as u32,
+                &[("name", name)],
             ),
         ),
         [] => return true,
     };
-    let dialog = adw::AlertDialog::new(Some(heading), Some(&body));
-    dialog.add_responses(&[("cancel", "_Cancel"), ("replace", "_Replace")]);
+    let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
+    dialog.add_responses(&[
+        ("cancel", &gettext("_Cancel")),
+        ("replace", &gettext("_Replace")),
+    ]);
     dialog.set_response_appearance("replace", adw::ResponseAppearance::Destructive);
     dialog.set_default_response(Some("cancel"));
     dialog.set_close_response("cancel");
@@ -228,7 +237,7 @@ fn progress(title: &str, cancel: &gtk::Button) -> adw::StatusPage {
 
     adw::StatusPage::builder()
         .title(title)
-        .description("Large files can take several minutes")
+        .description(gettext("Large files can take several minutes"))
         .child(&content)
         .build()
 }
@@ -236,7 +245,7 @@ fn progress(title: &str, cancel: &gtk::Button) -> adw::StatusPage {
 fn success_toast(message: &str, output: &Path) -> adw::Toast {
     let toast = adw::Toast::builder()
         .title(message)
-        .button_label("Show in Files")
+        .button_label(gettext("Show in Files"))
         .build();
     let file = gio::File::for_path(output);
     toast.connect_button_clicked(move |_| {
@@ -255,10 +264,10 @@ fn success_toast(message: &str, output: &Path) -> adw::Toast {
 
 fn show_error(page: &adw::NavigationPage, heading: &str, error: &Error) {
     let heading = match error {
-        Error::NotSmaller => "File Not Compressed",
+        Error::NotSmaller => &gettext("File Not Compressed"),
         _ => heading,
     };
     let dialog = adw::AlertDialog::new(Some(heading), Some(&error.to_string()));
-    dialog.add_response("close", "_Close");
+    dialog.add_response("close", &gettext("_Close"));
     dialog.present(Some(page));
 }

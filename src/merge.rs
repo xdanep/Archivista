@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
+use crate::i18n::{gettext, ngettext_f};
 use crate::{
     backend, files,
     task::{self, Job},
@@ -21,7 +22,7 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
         .child(
             &adw::ButtonContent::builder()
                 .icon_name("list-add-symbolic")
-                .label("_Add Files…")
+                .label(gettext("_Add Files…"))
                 .use_underline(true)
                 .build(),
         )
@@ -29,12 +30,12 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
         .css_classes(["flat"])
         .build();
     let group = adw::PreferencesGroup::builder()
-        .title("Files")
+        .title(gettext("Files"))
         .header_suffix(&add)
         .build();
     group.add(&list);
 
-    let button = widgets::action_button("_Merge…");
+    let button = widgets::action_button(&gettext("_Merge…"));
     let button_group = adw::PreferencesGroup::new();
     button_group.add(&button);
 
@@ -53,10 +54,10 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
             let enough = store.n_items() >= 2;
             button.set_sensitive(enough);
             list.set_visible(store.n_items() > 0);
-            group.set_description(Some(if enough {
-                "They are joined in this order. Drag to rearrange them."
+            group.set_description(Some(&if enough {
+                gettext("They are joined in this order. Drag to rearrange them.")
             } else {
-                "Add at least two files to merge them"
+                gettext("Add at least two files to merge them")
             }));
         }
     );
@@ -96,7 +97,7 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
     ));
     options.add_controller(drop);
 
-    let (page, runner) = task::page("Merge", "Merging…", &options, toasts);
+    let (page, runner) = task::page(&gettext("Merge"), &gettext("Merging…"), &options, toasts);
 
     button.connect_clicked(glib::clone!(
         #[weak]
@@ -104,17 +105,23 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
         move |_| {
             let inputs = paths(&store);
             let job = Job {
-                dialog_title: "Save Merged File",
-                suggested_name: "merged.pdf".to_owned(),
+                dialog_title: gettext("Save Merged File"),
+                suggested_name: // Translators: name suggested for the new file, without the extension.
+                    gettext("merged") + ".pdf",
                 folder: inputs
                     .first()
                     .and_then(|path| path.parent())
                     .map(Path::to_path_buf),
-                failure_heading: "Could Not Merge the Files",
+                failure_heading: gettext("Could Not Merge the Files"),
             };
             runner.save(job, async move |output: &Path| {
                 let pages = backend::merge(&inputs, output).await?;
-                Ok(format!("Merged {} files, {pages} pages", inputs.len()))
+                Ok(ngettext_f(
+                    "Created a PDF with {count} page",
+                    "Created a PDF with {count} pages",
+                    pages,
+                    &[],
+                ))
             });
         }
     ));
@@ -230,11 +237,11 @@ fn file_row(file: &gio::File, list: &gtk::ListBox, store: &gio::ListStore) -> ad
     row.add_prefix(&handle);
 
     let menu = gio::Menu::new();
-    menu.append(Some("Move _Up"), Some("row.move-up"));
-    menu.append(Some("Move _Down"), Some("row.move-down"));
+    menu.append(Some(&gettext("Move _Up")), Some("row.move-up"));
+    menu.append(Some(&gettext("Move _Down")), Some("row.move-down"));
     let menu_button = gtk::MenuButton::builder()
         .icon_name("view-more-symbolic")
-        .tooltip_text("Move")
+        .tooltip_text(gettext("Move"))
         .menu_model(&menu)
         .valign(gtk::Align::Center)
         .css_classes(["flat"])
@@ -243,7 +250,7 @@ fn file_row(file: &gio::File, list: &gtk::ListBox, store: &gio::ListStore) -> ad
 
     let remove = gtk::Button::builder()
         .icon_name("list-remove-symbolic")
-        .tooltip_text("Remove")
+        .tooltip_text(gettext("Remove"))
         .valign(gtk::Align::Center)
         .css_classes(["flat"])
         .build();

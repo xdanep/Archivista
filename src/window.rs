@@ -5,6 +5,7 @@ use std::{path::PathBuf, rc::Rc};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
+use crate::i18n::{gettext, gettext_f, gettext_noop, ngettext_f};
 use crate::{APP_ID, APP_NAME, compress, files, merge, rotate, split};
 
 enum ToolKind {
@@ -26,29 +27,29 @@ struct Tool {
 const TOOLS: [Tool; 4] = [
     Tool {
         kind: ToolKind::Compress,
-        title: "Compress",
-        description: "Reduce the size of a PDF file",
+        title: gettext_noop("Compress"),
+        description: gettext_noop("Reduce the size of a PDF file"),
         icon: "package-x-generic-symbolic",
         multiple: false,
     },
     Tool {
         kind: ToolKind::Split,
-        title: "Split",
-        description: "Extract pages or divide a PDF into several",
+        title: gettext_noop("Split"),
+        description: gettext_noop("Extract pages or divide a PDF into several"),
         icon: "edit-cut-symbolic",
         multiple: false,
     },
     Tool {
         kind: ToolKind::Merge,
-        title: "Merge",
-        description: "Join several PDF files into one",
+        title: gettext_noop("Merge"),
+        description: gettext_noop("Join several PDF files into one"),
         icon: "list-add-symbolic",
         multiple: true,
     },
     Tool {
         kind: ToolKind::Rotate,
-        title: "Rotate",
-        description: "Turn the pages of a PDF file",
+        title: gettext_noop("Rotate"),
+        description: gettext_noop("Turn the pages of a PDF file"),
         icon: "object-rotate-right-symbolic",
         multiple: false,
     },
@@ -119,7 +120,9 @@ fn show_tools(navigation: &adw::NavigationView, toasts: &adw::ToastOverlay, file
         .visible_page()
         .is_some_and(|page| !page.can_pop())
     {
-        toasts.add_toast(adw::Toast::new("Wait for the current task to finish"));
+        toasts.add_toast(adw::Toast::new(&gettext(
+            "Wait for the current task to finish",
+        )));
         return;
     }
 
@@ -132,7 +135,7 @@ fn show_tools(navigation: &adw::NavigationView, toasts: &adw::ToastOverlay, file
 
 fn welcome_page() -> adw::NavigationPage {
     let button = gtk::Button::builder()
-        .label("_Open Files…")
+        .label(gettext("_Open Files…"))
         .use_underline(true)
         .action_name("win.open")
         .halign(gtk::Align::Center)
@@ -142,15 +145,18 @@ fn welcome_page() -> adw::NavigationPage {
     let content = adw::StatusPage::builder()
         .icon_name(APP_ID)
         .title(APP_NAME)
-        .description("Drag and drop PDF files here")
+        .description(gettext("Drag and drop PDF files here"))
         .child(&button)
         .build();
 
     let menu = gio::Menu::new();
-    menu.append(Some(&format!("_About {APP_NAME}")), Some("win.about"));
+    menu.append(
+        Some(&gettext_f("_About {app}", &[("app", APP_NAME)])),
+        Some("win.about"),
+    );
     let menu_button = gtk::MenuButton::builder()
         .icon_name("open-menu-symbolic")
-        .tooltip_text("Main Menu")
+        .tooltip_text(gettext("Main Menu"))
         .menu_model(&menu)
         .primary(true)
         .build();
@@ -178,7 +184,12 @@ fn tools_page(
     if let [name] = names.as_slice() {
         selection.set_title(name);
     } else {
-        selection.set_title(&format!("{} files", names.len()));
+        selection.set_title(&ngettext_f(
+            "{count} file",
+            "{count} files",
+            names.len() as u32,
+            &[],
+        ));
         selection.set_subtitle(&names.join(", "));
     }
     selection.add_prefix(&gtk::Image::from_icon_name("x-office-document-symbolic"));
@@ -186,17 +197,17 @@ fn tools_page(
     selection_group.add(&selection);
 
     let tools_group = adw::PreferencesGroup::builder()
-        .title("What do you want to do?")
+        .title(gettext("What do you want to do?"))
         .build();
     let paths: Rc<[PathBuf]> = paths.into();
     for tool in &TOOLS {
         let available = paths.len() == 1 || tool.multiple;
         let row = adw::ActionRow::builder()
-            .title(tool.title)
+            .title(gettext(tool.title))
             .subtitle(if available {
-                tool.description
+                gettext(tool.description)
             } else {
-                "Only available for a single file"
+                gettext("Only available for a single file")
             })
             .activatable(true)
             .sensitive(available)
@@ -227,7 +238,7 @@ fn tools_page(
     content.add(&selection_group);
     content.add(&tools_group);
 
-    page("Tools", &adw::HeaderBar::new(), &content)
+    page(&gettext("Tools"), &adw::HeaderBar::new(), &content)
 }
 
 pub fn page(
@@ -253,8 +264,13 @@ fn about_dialog() -> adw::AboutDialog {
         .website(env!("CARGO_PKG_REPOSITORY"))
         .license_type(gtk::License::Gpl30)
         .build();
+    // Translators: write your name here, and optionally your website or email.
+    let credits = gettext("translator-credits");
+    if credits != "translator-credits" {
+        dialog.set_translator_credits(&credits);
+    }
     dialog.add_acknowledgement_section(
-        Some("Based on"),
+        Some(&gettext("Based on")),
         &["Qpdf Tools by Silas Henrique https://github.com/silash35/qpdftools"],
     );
     dialog

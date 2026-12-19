@@ -7,6 +7,8 @@ use std::{cell::Cell, rc::Rc};
 use adw::prelude::*;
 use gtk::glib;
 
+use crate::i18n::gettext;
+
 /// The main button of a page.
 pub fn action_button(label: &str) -> gtk::Button {
     gtk::Button::builder()
@@ -17,7 +19,8 @@ pub fn action_button(label: &str) -> gtk::Button {
         .build()
 }
 
-/// Rows to choose one of several values, given with their title and subtitle.
+/// Rows to choose one of several values, given with their title and subtitle,
+/// which are translated here.
 /// `selected` holds the initial value and is kept up to date.
 pub fn radio_group<T: Copy + PartialEq + 'static>(
     title: &str,
@@ -48,8 +51,8 @@ pub fn radio_group<T: Copy + PartialEq + 'static>(
         ));
 
         let row = adw::ActionRow::builder()
-            .title(title)
-            .subtitle(subtitle)
+            .title(gettext(title))
+            .subtitle(gettext(subtitle))
             .activatable_widget(&check)
             .build();
         row.add_prefix(&check);

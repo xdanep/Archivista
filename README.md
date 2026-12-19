@@ -20,20 +20,20 @@ is complete.
 
 ## Building
 
-You need Rust 1.92 or later, GTK 4.14, libadwaita 1.5 and GNU Make, including
-the development files of both libraries. [qpdf](https://github.com/qpdf/qpdf) and
+You need Rust 1.92 or later, GTK 4.14, libadwaita 1.5, gettext and GNU Make,
+including the development files of the libraries. [qpdf](https://github.com/qpdf/qpdf) and
 [Ghostscript](https://www.ghostscript.com/) must be installed to run the app.
 
 On Arch Linux:
 
 ```sh
-sudo pacman -S --needed rust gtk4 libadwaita make qpdf ghostscript
+sudo pacman -S --needed rust gtk4 libadwaita gettext make qpdf ghostscript
 ```
 
 Run it without installing:
 
 ```sh
-cargo run
+make run
 ```
 
 Install it in `/usr/local`, with its icon and menu entry:
@@ -46,6 +46,19 @@ sudo make install
 Before sending a change, run `make check`. It also needs `desktop-file-utils` and
 `appstream`.
 
+## Translating
+
+Translations are in `po`, one file per language, and can be edited with
+[Poedit](https://poedit.net) or any text editor. Use `make run` to see the result.
+
+- Keep the values in braces, such as `{count}`, exactly as they are.
+- The letter after `_` is the keyboard shortcut. It can be a different one.
+
+To add a language, add its code to `po/LINGUAS` and create its file with
+`msginit -l CODE -i po/archivista.pot -o po/CODE.po`.
+
+After changing any text in the code, run `make update-po`.
+
 ## Credits
 
 Archivista began as a fork of [Qpdf Tools](https://github.com/silash35/qpdftools)
@@ -54,6 +67,9 @@ original app is in the public domain, and its code is still in the history of
 this repository.
 
 Much of the code was written with the help of AI (Claude).
+
+The Spanish translation was written entirely by Aniel Castañeda Borrego, a native
+speaker, who also directs the project and tests each tool by hand.
 
 ## License
 

@@ -13,6 +13,7 @@ publish = false
 # GTK 4.14 / libadwaita 1.5.
 [dependencies]
 adw = { package = "libadwaita", version = "0.9.2", features = ["v1_5"] }
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_14"] }
 tempfile = "3"
 

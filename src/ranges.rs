@@ -4,6 +4,8 @@
 
 use std::fmt;
 
+use crate::i18n::{gettext_f, ngettext_f};
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PageRange {
     pub first: u32,
@@ -37,15 +39,24 @@ pub enum RangeError {
 impl fmt::Display for RangeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Invalid(text) => write!(f, "“{text}” is not a page range"),
-            Self::Reversed(text) => write!(f, "“{text}” ends before it starts"),
-            Self::Repeated(range) => write!(f, "“{range}” is repeated"),
-            Self::OutOfBounds { range, pages } => {
-                write!(
-                    f,
-                    "“{range}” is outside the document, which has {pages} pages"
-                )
-            }
+            Self::Invalid(text) => f.write_str(&gettext_f(
+                "“{text}” is not a page range",
+                &[("text", text)],
+            )),
+            Self::Reversed(text) => f.write_str(&gettext_f(
+                "“{text}” ends before it starts",
+                &[("text", text)],
+            )),
+            Self::Repeated(range) => f.write_str(&gettext_f(
+                "“{range}” is repeated",
+                &[("range", &range.to_string())],
+            )),
+            Self::OutOfBounds { range, pages } => f.write_str(&ngettext_f(
+                "“{range}” is outside the document, which has {count} page",
+                "“{range}” is outside the document, which has {count} pages",
+                *pages,
+                &[("range", &range.to_string())],
+            )),
         }
     }
 }

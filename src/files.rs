@@ -7,15 +7,17 @@ use std::path::{Path, PathBuf};
 use adw::prelude::*;
 use gtk::gio;
 
+use crate::i18n::gettext;
+
 pub async fn open(parent: Option<&gtk::Window>, toasts: &adw::ToastOverlay) -> Vec<gio::File> {
     let filter = gtk::FileFilter::new();
-    filter.set_name(Some("PDF files"));
+    filter.set_name(Some(&gettext("PDF files")));
     filter.add_mime_type("application/pdf");
     let filters = gio::ListStore::new::<gtk::FileFilter>();
     filters.append(&filter);
 
     let dialog = gtk::FileDialog::builder()
-        .title("Open Files")
+        .title(gettext("Open Files"))
         .filters(&filters)
         .build();
 
@@ -75,7 +77,7 @@ pub async fn choose_folder(
 fn local_path(file: &gio::File, toasts: &adw::ToastOverlay) -> Option<PathBuf> {
     let path = file.path();
     if path.is_none() {
-        toasts.add_toast(adw::Toast::new("Choose a local folder"));
+        toasts.add_toast(adw::Toast::new(&gettext("Choose a local folder")));
     }
     path
 }
@@ -83,7 +85,7 @@ fn local_path(file: &gio::File, toasts: &adw::ToastOverlay) -> Option<PathBuf> {
 fn report(error: &gtk::glib::Error, toasts: &adw::ToastOverlay) {
     if !error.matches(gtk::DialogError::Dismissed) {
         eprintln!("Could not open the file chooser: {error}");
-        toasts.add_toast(adw::Toast::new("Could not open the file chooser"));
+        toasts.add_toast(adw::Toast::new(&gettext("Could not open the file chooser")));
     }
 }
 
@@ -91,7 +93,9 @@ fn report(error: &gtk::glib::Error, toasts: &adw::ToastOverlay) {
 pub fn local_pdfs(files: &[gio::File], toasts: &adw::ToastOverlay) -> Vec<PathBuf> {
     let paths: Vec<PathBuf> = files.iter().filter_map(local_pdf).collect();
     if paths.len() < files.len() {
-        toasts.add_toast(adw::Toast::new("Only local PDF files can be opened"));
+        toasts.add_toast(adw::Toast::new(&gettext(
+            "Only local PDF files can be opened",
+        )));
     }
     paths
 }

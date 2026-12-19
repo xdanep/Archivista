@@ -9,6 +9,7 @@ use std::{
 use adw::prelude::*;
 use gtk::glib;
 
+use crate::i18n::{gettext, gettext_noop, ngettext_f};
 use crate::{
     backend,
     ranges::{self, PageRange},
@@ -24,16 +25,22 @@ enum Mode {
 }
 
 const MODES: [(Mode, &str, &str); 3] = [
-    (Mode::Range, "Page Range", "Extract pages into a single PDF"),
+    (
+        Mode::Range,
+        gettext_noop("Page Range"),
+        gettext_noop("Extract pages into a single PDF"),
+    ),
     (
         Mode::Ranges,
-        "Several Ranges",
-        "Create a PDF for each range",
+        gettext_noop("Several Ranges"),
+        gettext_noop("Create a PDF for each range"),
     ),
-    (Mode::Pages, "Every Page", "Create a PDF for each page"),
+    (
+        Mode::Pages,
+        gettext_noop("Every Page"),
+        gettext_noop("Create a PDF for each page"),
+    ),
 ];
-
-const FAILURE: &str = "Could Not Split the File";
 
 /// The widgets that depend on the mode and on the number of pages.
 #[derive(Clone, glib::Downgrade)]
@@ -56,11 +63,11 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         first: adw::SpinRow::with_range(1.0, 1.0, 1.0),
         last: adw::SpinRow::with_range(1.0, 1.0, 1.0),
         ranges_group: adw::PreferencesGroup::new(),
-        ranges: adw::EntryRow::builder().title("Ranges").build(),
-        button: widgets::action_button("_Split…"),
+        ranges: adw::EntryRow::builder().title(gettext("Ranges")).build(),
+        button: widgets::action_button(&gettext("_Split…")),
     };
-    controls.first.set_title("From Page");
-    controls.last.set_title("To Page");
+    controls.first.set_title(&gettext("From Page"));
+    controls.last.set_title(&gettext("To Page"));
     controls.range_group.add(&controls.first);
     controls.range_group.add(&controls.last);
     controls.ranges_group.add(&controls.ranges);
@@ -81,8 +88,8 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         refresh,
         move || refresh()
     );
-    let mode_group = widgets::radio_group("Pages to Extract", &MODES, &mode, on_change);
-    mode_group.set_description(Some("Reading the document…"));
+    let mode_group = widgets::radio_group(&gettext("Pages to Extract"), &MODES, &mode, on_change);
+    mode_group.set_description(Some(&gettext("Reading the document…")));
     let button_group = adw::PreferencesGroup::new();
     button_group.add(&controls.button);
 
@@ -109,7 +116,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         move |_| refresh()
     ));
 
-    let (page, runner) = task::page("Split", "Splitting…", &options, toasts);
+    let (page, runner) = task::page(&gettext("Split"), &gettext("Splitting…"), &options, toasts);
 
     controls.button.connect_clicked(glib::clone!(
         #[weak]
@@ -132,10 +139,12 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
             match backend::page_count(&input).await {
                 Ok(count) => {
                     pages.set(count);
-                    mode_group.set_description(Some(&match count {
-                        1 => "The document has 1 page".to_owned(),
-                        _ => format!("The document has {count} pages"),
-                    }));
+                    mode_group.set_description(Some(&ngettext_f(
+                        "The document has {count} page",
+                        "The document has {count} pages",
+                        count,
+                        &[],
+                    )));
                     controls.first.set_range(1.0, count.into());
                     controls.last.set_range(1.0, count.into());
                     controls.last.set_value(count.into());
@@ -166,9 +175,13 @@ impl Controls {
         };
         let message = match &ranges {
             Ok(ranges) => match ranges.len() {
-                0 => "For example: 1-7, 9-10, 23-40".to_owned(),
-                1 => "1 PDF will be created".to_owned(),
-                count => format!("{count} PDFs will be created"),
+                0 => gettext("For example: 1-7, 9-10, 23-40"),
+                count => ngettext_f(
+                    "{count} PDF will be created",
+                    "{count} PDFs will be created",
+                    count as u32,
+                    &[],
+                ),
             },
             Err(error) => error.to_string(),
         };
@@ -198,17 +211,19 @@ impl Controls {
                     last: self.last.value() as u32,
                 };
                 let job = Job {
-                    dialog_title: "Save Extracted Pages",
+                    dialog_title: gettext("Save Extracted Pages"),
                     suggested_name: range_name(&input, range),
                     folder,
-                    failure_heading: FAILURE,
+                    failure_heading: gettext("Could Not Split the File"),
                 };
                 runner.save(job, async move |output: &Path| {
                     backend::extract(&input, range, output).await?;
-                    Ok(match range.len() {
-                        1 => "Extracted 1 page".to_owned(),
-                        count => format!("Extracted {count} pages"),
-                    })
+                    Ok(ngettext_f(
+                        "Extracted {count} page",
+                        "Extracted {count} pages",
+                        range.len(),
+                        &[],
+                    ))
                 });
             }
             Mode::Ranges => {
@@ -236,18 +251,20 @@ impl Controls {
 
 fn folder_job(folder: Option<PathBuf>, names: &[String]) -> FolderJob {
     FolderJob {
-        dialog_title: "Choose Where to Save the Files",
+        dialog_title: gettext("Choose Where to Save the Files"),
         names: names.to_vec(),
         folder,
-        failure_heading: FAILURE,
+        failure_heading: gettext("Could Not Split the File"),
     }
 }
 
 fn created(count: usize) -> String {
-    match count {
-        1 => "Created 1 PDF".to_owned(),
-        _ => format!("Created {count} PDFs"),
-    }
+    ngettext_f(
+        "Created {count} PDF",
+        "Created {count} PDFs",
+        count as u32,
+        &[],
+    )
 }
 
 fn stem(input: &Path) -> String {

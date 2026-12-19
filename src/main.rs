@@ -3,6 +3,7 @@
 mod backend;
 mod compress;
 mod files;
+mod i18n;
 mod merge;
 mod ranges;
 mod rotate;
@@ -18,6 +19,7 @@ const APP_ID: &str = "io.github.xdanep.Archivista";
 const APP_NAME: &str = "Archivista";
 
 fn main() -> glib::ExitCode {
+    i18n::init();
     gtk::gio::resources_register_include!("archivista.gresource")
         .expect("the embedded resources are valid");
     glib::set_application_name(APP_NAME);

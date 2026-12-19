@@ -16,6 +16,7 @@ use std::{
 use gtk::{gio, glib};
 use tempfile::NamedTempFile;
 
+use crate::i18n::{gettext, gettext_f};
 use crate::{files, ranges::PageRange};
 
 const QPDF: &str = "qpdf";
@@ -44,16 +45,20 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::MissingProgram(program) => write!(f, "“{program}” is not installed"),
-            Self::PasswordRequired => write!(f, "The file is protected with a password"),
-            Self::NotSmaller => write!(
-                f,
-                "The result would not be smaller than the original, so it was not saved. \
-                 Try a lower quality."
-            ),
-            Self::Failed { program, details } if details.is_empty() => {
-                write!(f, "{program} could not process the file")
+            Self::MissingProgram(program) => f.write_str(&gettext_f(
+                "“{program}” is not installed",
+                &[("program", program)],
+            )),
+            Self::PasswordRequired => {
+                f.write_str(&gettext("The file is protected with a password"))
             }
+            Self::NotSmaller => f.write_str(&gettext(
+                "The result would not be smaller than the original, so it was not saved. Try a lower quality.",
+            )),
+            Self::Failed { program, details } if details.is_empty() => f.write_str(&gettext_f(
+                "{program} could not process the file",
+                &[("program", program)],
+            )),
             Self::Failed { details, .. } => write!(f, "{details}"),
             Self::InFile { name, error } => write!(f, "{name}: {error}"),
             Self::Io(error) => write!(f, "{error}"),
@@ -315,7 +320,7 @@ pub async fn page_count(file: &Path) -> Result<u32, Error> {
         }
         return Err(Error::Failed {
             program: QPDF,
-            details: "The file is damaged or is not a PDF".into(),
+            details: gettext("The file is damaged or is not a PDF"),
         });
     }
 

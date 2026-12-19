@@ -1,0 +1,562 @@
+# Spanish translations for Archivista package.
+# Copyright (C) 2026 Aniel Castañeda Borrego
+# This file is distributed under the same license as the Archivista package.
+# Aniel Castañeda Borrego, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Archivista\n"
+"Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
+"POT-Creation-Date: 2026-12-19 13:27-0600\n"
+"PO-Revision-Date: 2026-12-19 13:27-0600\n"
+"Last-Translator: Aniel Castañeda Borrego\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/io.github.xdanep.Archivista.desktop:3
+#: data/io.github.xdanep.Archivista.metainfo.xml:7
+msgid "Archivista"
+msgstr "Archivista"
+
+#: data/io.github.xdanep.Archivista.desktop:4
+msgid "PDF Tools"
+msgstr "Herramientas para PDF"
+
+#: data/io.github.xdanep.Archivista.desktop:5
+msgid "Compress, split, merge and rotate PDF files"
+msgstr "Comprimir, dividir, unir y girar archivos PDF"
+
+#: data/io.github.xdanep.Archivista.desktop:11
+msgid "pdf;compress;split;merge;join;rotate;pages;"
+msgstr "pdf;comprimir;dividir;unir;girar;páginas;"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:8
+msgid "Compress, split, merge and rotate PDFs"
+msgstr "Comprimir, dividir, unir y girar PDF"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:14
+msgid "Archivista takes care of the everyday paperwork with PDF files, without uploading them anywhere."
+msgstr "Archivista te ayuda a trabajar con archivos PDF, sin subirlos a ningún lugar."
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:16
+msgid "Compress files with four levels of quality"
+msgstr "Comprime archivos con cuatro niveles de calidad"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:17
+msgid "Split a document by page ranges, or into single pages"
+msgstr "Divide un documento por rangos de páginas, o en páginas individuales"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:18
+msgid "Merge several files in the order you choose"
+msgstr "Une varios archivos en el orden que escojas"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:19
+msgid "Rotate documents with a preview of the result"
+msgstr "Gira documentos con una vista previa del resultado"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:46
+msgid "Choose what to do with a file"
+msgstr "Selecciona qué hacer con un archivo"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:50
+msgid "Merge files in any order"
+msgstr "Une archivos en cualquier orden"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:54
+msgid "Split a document by page ranges"
+msgstr "Divide un documento por rangos de páginas"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:58
+msgid "Rotate with a preview"
+msgstr "Gira con vista previa"
+
+#: src/backend.rs:49
+#, python-brace-format
+msgid "“{program}” is not installed"
+msgstr "“{program}” no está instalado"
+
+#: src/backend.rs:53
+msgid "The file is protected with a password"
+msgstr "El archivo está protegido con contraseña"
+
+#: src/backend.rs:56
+msgid "The result would not be smaller than the original, so it was not saved. Try a lower quality."
+msgstr "El resultado no sería más pequeño que el original, por lo que no fue guardado. Intenta con una calidad más baja."
+
+#: src/backend.rs:59
+#, python-brace-format
+msgid "{program} could not process the file"
+msgstr "{program} no pudo procesar el archivo"
+
+#: src/backend.rs:323
+msgid "The file is damaged or is not a PDF"
+msgstr "El archivo está corrupto o no es un PDF"
+
+#: src/compress.rs:22
+msgid "Smallest"
+msgstr "Mínima"
+
+#: src/compress.rs:23
+msgid "72 dpi images, for screens"
+msgstr "Imágenes de 72 ppp, para pantallas"
+
+#: src/compress.rs:27
+msgid "Balanced"
+msgstr "Balanceada"
+
+#: src/compress.rs:28
+msgid "150 dpi images, for reading and sharing"
+msgstr "Imágenes de 150 ppp, para lectura y distribución"
+
+#: src/compress.rs:32
+msgid "High"
+msgstr "Alta"
+
+#: src/compress.rs:33
+msgid "300 dpi images, for printing"
+msgstr "Imágenes de 300 ppp, para imprimir"
+
+#: src/compress.rs:37
+msgid "Maximum"
+msgstr "Máxima"
+
+#: src/compress.rs:38
+msgid "300 dpi images and original colors, for professional printing"
+msgstr "Imágenes de 300 ppp y colores originales, para impresión profesional"
+
+#: src/compress.rs:44
+msgid "_Compress…"
+msgstr "_Comprimir…"
+
+#: src/compress.rs:50
+msgid "Quality"
+msgstr "Calidad"
+
+#: src/compress.rs:58 src/window.rs:30
+msgid "Compress"
+msgstr "Comprimir"
+
+#: src/compress.rs:59
+msgid "Compressing…"
+msgstr "Comprimiendo…"
+
+#: src/compress.rs:66
+msgid "Save Compressed File"
+msgstr "Guardar archivo comprimido"
+
+#: src/compress.rs:69
+msgid "Could Not Compress the File"
+msgstr "No se pudo comprimir el archivo"
+
+#: src/compress.rs:75
+#, python-brace-format
+msgid "Reduced from {before} to {after}"
+msgstr "Reducido de {before} a {after}"
+
+#. Translators: name suggested for the new file, without the extension.
+#: src/compress.rs:90
+#, python-brace-format
+msgid "{name}-compressed"
+msgstr "{name}-comprimido"
+
+#: src/files.rs:14
+msgid "PDF files"
+msgstr "Archivos PDF"
+
+#: src/files.rs:20
+msgid "Open Files"
+msgstr "Abrir archivos"
+
+#: src/files.rs:80
+msgid "Choose a local folder"
+msgstr "Elige una carpeta local"
+
+#: src/files.rs:88
+msgid "Could not open the file chooser"
+msgstr "No se pudo abrir el selector de archivos"
+
+#: src/files.rs:97
+msgid "Only local PDF files can be opened"
+msgstr "Solo se pueden abrir archivos PDF locales"
+
+#: src/i18n.rs:89 src/i18n.rs:93
+#, python-brace-format
+msgid "{count} page"
+msgid_plural "{count} pages"
+msgstr[0] "{count} página"
+msgstr[1] "{count} páginas"
+
+#: src/merge.rs:25
+msgid "_Add Files…"
+msgstr "_Añadir archivos…"
+
+#: src/merge.rs:33
+msgid "Files"
+msgstr "Archivos"
+
+#: src/merge.rs:38
+msgid "_Merge…"
+msgstr "_Unir…"
+
+#: src/merge.rs:58
+msgid "They are joined in this order. Drag to rearrange them."
+msgstr "Serán unidos en este orden. Arrastra para reordenarlos."
+
+#: src/merge.rs:60
+msgid "Add at least two files to merge them"
+msgstr "Añade al menos dos archivos para unirlos"
+
+#: src/merge.rs:100 src/window.rs:44
+msgid "Merge"
+msgstr "Unir"
+
+#: src/merge.rs:100
+msgid "Merging…"
+msgstr "Uniendo…"
+
+#: src/merge.rs:108
+msgid "Save Merged File"
+msgstr "Guardar archivo unido"
+
+#. Translators: name suggested for the new file, without the extension.
+#: src/merge.rs:110
+msgid "merged"
+msgstr "unido"
+
+#: src/merge.rs:115
+msgid "Could Not Merge the Files"
+msgstr "No se pudieron unir los archivos"
+
+#: src/merge.rs:120
+#, python-brace-format
+msgid "Created a PDF with {count} page"
+msgid_plural "Created a PDF with {count} pages"
+msgstr[0] "Se creó un PDF con {count} página"
+msgstr[1] "Se creó un PDF con {count} páginas"
+
+#: src/merge.rs:240
+msgid "Move _Up"
+msgstr "Mover _arriba"
+
+#: src/merge.rs:241
+msgid "Move _Down"
+msgstr "Mover a_bajo"
+
+#: src/merge.rs:244
+msgid "Move"
+msgstr "Mover"
+
+#: src/merge.rs:253
+msgid "Remove"
+msgstr "Quitar"
+
+#: src/ranges.rs:43
+#, python-brace-format
+msgid "“{text}” is not a page range"
+msgstr "“{text}” no es un rango de páginas"
+
+#: src/ranges.rs:47
+#, python-brace-format
+msgid "“{text}” ends before it starts"
+msgstr "“{text}” termina antes de su inicio"
+
+#: src/ranges.rs:51
+#, python-brace-format
+msgid "“{range}” is repeated"
+msgstr "“{range}” está repetido"
+
+#: src/ranges.rs:55
+#, python-brace-format
+msgid "“{range}” is outside the document, which has {count} page"
+msgid_plural "“{range}” is outside the document, which has {count} pages"
+msgstr[0] "“{range}” está fuera del documento, que tiene {count} página"
+msgstr[1] "“{range}” está fuera del documento, que tiene {count} páginas"
+
+#: src/rotate.rs:28
+msgid "Preview of the first page"
+msgstr "Vista previa de la primera página"
+
+#: src/rotate.rs:40
+msgid "Preview not available"
+msgstr "Vista previa no disponible"
+
+#: src/rotate.rs:52
+msgid "Rotate Left"
+msgstr "Girar a la izquierda"
+
+#: src/rotate.rs:53
+msgid "Rotate Right"
+msgstr "Girar a la derecha"
+
+#: src/rotate.rs:68
+msgid "First Page"
+msgstr "Primera página"
+
+#: src/rotate.rs:69 src/split.rs:92
+msgid "Reading the document…"
+msgstr "Leyendo el documento…"
+
+#: src/rotate.rs:73
+msgid "_Rotate…"
+msgstr "_Girar…"
+
+#: src/rotate.rs:116 src/window.rs:51
+msgid "Rotate"
+msgstr "Girar"
+
+#: src/rotate.rs:116
+msgid "Rotating…"
+msgstr "Girando…"
+
+#: src/rotate.rs:125
+msgid "Save Rotated File"
+msgstr "Guardar archivo girado"
+
+#: src/rotate.rs:128
+msgid "Could Not Rotate the File"
+msgstr "No se pudo girar el archivo"
+
+#: src/rotate.rs:134
+#, python-brace-format
+msgid "Rotated {count} page"
+msgid_plural "Rotated {count} pages"
+msgstr[0] "Se giró {count} página"
+msgstr[1] "Se giraron {count} páginas"
+
+#: src/rotate.rs:154
+#, python-brace-format
+msgid "{count} page will be rotated"
+msgid_plural "All {count} pages will be rotated"
+msgstr[0] "{count} página será girada"
+msgstr[1] "Las {count} páginas serán giradas"
+
+#: src/rotate.rs:208
+msgid "Not rotated"
+msgstr "Sin girar"
+
+#: src/rotate.rs:209
+msgid "90° to the right"
+msgstr "90° a la derecha"
+
+#: src/rotate.rs:210
+msgid "180°"
+msgstr "180°"
+
+#: src/rotate.rs:211
+msgid "90° to the left"
+msgstr "90° a la izquierda"
+
+#. Translators: name suggested for the new file, without the extension.
+#: src/rotate.rs:243
+#, python-brace-format
+msgid "{name}-rotated"
+msgstr "{name}-girado"
+
+#: src/split.rs:30
+msgid "Page Range"
+msgstr "Rango de páginas"
+
+#: src/split.rs:31
+msgid "Extract pages into a single PDF"
+msgstr "Extraer las páginas en un único PDF"
+
+#: src/split.rs:35
+msgid "Several Ranges"
+msgstr "Varios rangos"
+
+#: src/split.rs:36
+msgid "Create a PDF for each range"
+msgstr "Crear un PDF para cada rango"
+
+#: src/split.rs:40
+msgid "Every Page"
+msgstr "Cada página"
+
+#: src/split.rs:41
+msgid "Create a PDF for each page"
+msgstr "Crear un PDF para cada página"
+
+#: src/split.rs:66
+msgid "Ranges"
+msgstr "Rangos"
+
+#: src/split.rs:67
+msgid "_Split…"
+msgstr "_Dividir…"
+
+#: src/split.rs:69
+msgid "From Page"
+msgstr "Desde la página"
+
+#: src/split.rs:70
+msgid "To Page"
+msgstr "Hasta la página"
+
+#: src/split.rs:91
+msgid "Pages to Extract"
+msgstr "Páginas a extraer"
+
+#: src/split.rs:119 src/window.rs:37
+msgid "Split"
+msgstr "Dividir"
+
+#: src/split.rs:119
+msgid "Splitting…"
+msgstr "Dividiendo…"
+
+#: src/split.rs:143
+#, python-brace-format
+msgid "The document has {count} page"
+msgid_plural "The document has {count} pages"
+msgstr[0] "El documento tiene {count} página"
+msgstr[1] "El documento tiene {count} páginas"
+
+#: src/split.rs:178
+msgid "For example: 1-7, 9-10, 23-40"
+msgstr "Por ejemplo: 1-7, 9-10, 23-40"
+
+#: src/split.rs:180
+#, python-brace-format
+msgid "{count} PDF will be created"
+msgid_plural "{count} PDFs will be created"
+msgstr[0] "{count} PDF será creado"
+msgstr[1] "{count} PDF serán creados"
+
+#: src/split.rs:214
+msgid "Save Extracted Pages"
+msgstr "Guardar páginas extraídas"
+
+#: src/split.rs:217 src/split.rs:257
+msgid "Could Not Split the File"
+msgstr "No se pudo dividir el archivo"
+
+#: src/split.rs:222
+#, python-brace-format
+msgid "Extracted {count} page"
+msgid_plural "Extracted {count} pages"
+msgstr[0] "Extraída {count} página"
+msgstr[1] "Extraídas {count} páginas"
+
+#: src/split.rs:254
+msgid "Choose Where to Save the Files"
+msgstr "Elige dónde guardar los archivos"
+
+#: src/split.rs:263
+#, python-brace-format
+msgid "Created {count} PDF"
+msgid_plural "Created {count} PDFs"
+msgstr[0] "{count} PDF creado"
+msgstr[1] "{count} PDF creados"
+
+#: src/task.rs:61 src/task.rs:218
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: src/task.rs:199
+msgid "Replace File?"
+msgstr "¿Reemplazar archivo?"
+
+#: src/task.rs:201
+#, python-brace-format
+msgid "“{name}” already exists in that folder. Its contents will be lost."
+msgstr "“{name}” ya existe en esa carpeta. Su contenido se perderá."
+
+#: src/task.rs:206
+msgid "Replace Files?"
+msgstr "¿Reemplazar archivos?"
+
+#: src/task.rs:208
+#, python-brace-format
+msgid "“{name}” and {count} more file already exist in that folder. Their contents will be lost."
+msgid_plural "“{name}” and {count} more files already exist in that folder. Their contents will be lost."
+msgstr[0] "“{name}” y {count} archivo más ya existen en esa carpeta. Sus contenidos se perderán."
+msgstr[1] "“{name}” y {count} archivos más ya existen en esa carpeta. Sus contenidos se perderán."
+
+#: src/task.rs:219
+msgid "_Replace"
+msgstr "_Reemplazar"
+
+#: src/task.rs:240
+msgid "Large files can take several minutes"
+msgstr "Los archivos grandes pueden tardar varios minutos"
+
+#: src/task.rs:248
+msgid "Show in Files"
+msgstr "Mostrar en Archivos"
+
+#: src/task.rs:267
+msgid "File Not Compressed"
+msgstr "No se comprimió el archivo"
+
+#: src/task.rs:271
+msgid "_Close"
+msgstr "_Cerrar"
+
+#: src/window.rs:31
+msgid "Reduce the size of a PDF file"
+msgstr "Reducir el tamaño de un archivo PDF"
+
+#: src/window.rs:38
+msgid "Extract pages or divide a PDF into several"
+msgstr "Extraer páginas o dividir un PDF en varios"
+
+#: src/window.rs:45
+msgid "Join several PDF files into one"
+msgstr "Unir varios PDF en uno solo"
+
+#: src/window.rs:52
+msgid "Turn the pages of a PDF file"
+msgstr "Girar las páginas de un archivo PDF"
+
+#: src/window.rs:124
+msgid "Wait for the current task to finish"
+msgstr "Espera a que termine la tarea actual"
+
+#: src/window.rs:138
+msgid "_Open Files…"
+msgstr "_Abrir archivos…"
+
+#: src/window.rs:148
+msgid "Drag and drop PDF files here"
+msgstr "Arrastra y suelta archivos PDF aquí"
+
+#: src/window.rs:154
+#, python-brace-format
+msgid "_About {app}"
+msgstr "_Acerca de {app}"
+
+#: src/window.rs:159
+msgid "Main Menu"
+msgstr "Menú principal"
+
+#: src/window.rs:188
+#, python-brace-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} archivo"
+msgstr[1] "{count} archivos"
+
+#: src/window.rs:200
+msgid "What do you want to do?"
+msgstr "¿Qué quieres hacer?"
+
+#: src/window.rs:210
+msgid "Only available for a single file"
+msgstr "Disponible solo para un único archivo"
+
+#: src/window.rs:241
+msgid "Tools"
+msgstr "Herramientas"
+
+#. Translators: write your name here, and optionally your website or email.
+#: src/window.rs:268
+msgid "translator-credits"
+msgstr "Aniel Castañeda Borrego"
+
+#: src/window.rs:273
+msgid "Based on"
+msgstr "Basado en"

@@ -9,6 +9,7 @@ use std::{
 use adw::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
 
+use crate::i18n::{gettext, gettext_f, ngettext_f};
 use crate::{
     backend,
     task::{self, Job},
@@ -24,7 +25,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
     let texture = Rc::new(RefCell::new(None::<gdk::Texture>));
 
     let picture = gtk::Picture::builder()
-        .alternative_text("Preview of the first page")
+        .alternative_text(gettext("Preview of the first page"))
         .halign(gtk::Align::Center)
         .valign(gtk::Align::Center)
         .build();
@@ -36,7 +37,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         .valign(gtk::Align::Center)
         .build();
     let unavailable = gtk::Label::builder()
-        .label("Preview not available")
+        .label(gettext("Preview not available"))
         .css_classes(["dim-label"])
         .build();
     // The fixed size keeps the buttons in place when the page turns.
@@ -48,8 +49,8 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
     preview.add_named(&picture, Some("picture"));
     preview.add_named(&unavailable, Some("unavailable"));
 
-    let left = turn_button("object-rotate-left-symbolic", "Rotate Left");
-    let right = turn_button("object-rotate-right-symbolic", "Rotate Right");
+    let left = turn_button("object-rotate-left-symbolic", &gettext("Rotate Left"));
+    let right = turn_button("object-rotate-right-symbolic", &gettext("Rotate Right"));
     let angle = gtk::Label::builder().width_chars(16).build();
     let controls = gtk::Box::builder()
         .spacing(12)
@@ -64,12 +65,12 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
     content.append(&preview);
     content.append(&controls);
     let group = adw::PreferencesGroup::builder()
-        .title("First Page")
-        .description("Reading the document…")
+        .title(gettext("First Page"))
+        .description(gettext("Reading the document…"))
         .build();
     group.add(&content);
 
-    let button = widgets::action_button("_Rotate…");
+    let button = widgets::action_button(&gettext("_Rotate…"));
     let button_group = adw::PreferencesGroup::new();
     button_group.add(&button);
 
@@ -90,7 +91,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         texture,
         move || {
             let turns = turns.get();
-            angle.set_label(describe(turns));
+            angle.set_label(&describe(turns));
             button.set_sensitive(turns != 0);
             if let Some(texture) = &*texture.borrow() {
                 picture.set_paintable(turned(texture, turns).as_ref());
@@ -112,7 +113,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         ));
     }
 
-    let (page, runner) = task::page("Rotate", "Rotating…", &options, toasts);
+    let (page, runner) = task::page(&gettext("Rotate"), &gettext("Rotating…"), &options, toasts);
 
     button.connect_clicked(glib::clone!(
         #[strong]
@@ -121,17 +122,20 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         turns,
         move |_| {
             let job = Job {
-                dialog_title: "Save Rotated File",
+                dialog_title: gettext("Save Rotated File"),
                 suggested_name: suggested_name(&input),
                 folder: input.parent().map(Path::to_path_buf),
-                failure_heading: "Could Not Rotate the File",
+                failure_heading: gettext("Could Not Rotate the File"),
             };
             let (input, turns) = (input.clone(), turns.get());
             runner.save(job, async move |output: &Path| {
-                Ok(match backend::rotate(&input, turns, output).await? {
-                    1 => "Rotated 1 page".to_owned(),
-                    count => format!("Rotated {count} pages"),
-                })
+                let count = backend::rotate(&input, turns, output).await?;
+                Ok(ngettext_f(
+                    "Rotated {count} page",
+                    "Rotated {count} pages",
+                    count,
+                    &[],
+                ))
             });
         }
     ));
@@ -146,10 +150,12 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         async move {
             match backend::page_count(&input).await {
                 Ok(count) => {
-                    group.set_description(Some(&match count {
-                        1 => "The document has 1 page".to_owned(),
-                        _ => format!("All {count} pages of the document will be rotated"),
-                    }));
+                    group.set_description(Some(&ngettext_f(
+                        "{count} page will be rotated",
+                        "All {count} pages will be rotated",
+                        count,
+                        &[],
+                    )));
                     controls.set_sensitive(true);
                 }
                 Err(error) => {
@@ -197,12 +203,12 @@ fn turn_button(icon: &str, tooltip: &str) -> gtk::Button {
         .build()
 }
 
-fn describe(turns: u8) -> &'static str {
+fn describe(turns: u8) -> String {
     match turns {
-        0 => "Not rotated",
-        1 => "90° to the right",
-        2 => "180°",
-        _ => "90° to the left",
+        0 => gettext("Not rotated"),
+        1 => gettext("90° to the right"),
+        2 => gettext("180°"),
+        _ => gettext("90° to the left"),
     }
 }
 
@@ -233,5 +239,6 @@ fn turned(texture: &gdk::Texture, turns: u8) -> Option<gdk::Paintable> {
 
 fn suggested_name(input: &Path) -> String {
     let stem = input.file_stem().unwrap_or_default().to_string_lossy();
-    format!("{stem}-rotated.pdf")
+    // Translators: name suggested for the new file, without the extension.
+    gettext_f("{name}-rotated", &[("name", &stem)]) + ".pdf"
 }

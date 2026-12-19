@@ -1,0 +1,563 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Aniel Castañeda Borrego
+# This file is distributed under the same license as the Archivista package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Archivista\n"
+"Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
+"POT-Creation-Date: 2026-12-19 13:27-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: data/io.github.xdanep.Archivista.desktop:3
+#: data/io.github.xdanep.Archivista.metainfo.xml:7
+msgid "Archivista"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.desktop:4
+msgid "PDF Tools"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.desktop:5
+msgid "Compress, split, merge and rotate PDF files"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.desktop:11
+msgid "pdf;compress;split;merge;join;rotate;pages;"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:8
+msgid "Compress, split, merge and rotate PDFs"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:14
+msgid "Archivista takes care of the everyday paperwork with PDF files, without uploading them anywhere."
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:16
+msgid "Compress files with four levels of quality"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:17
+msgid "Split a document by page ranges, or into single pages"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:18
+msgid "Merge several files in the order you choose"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:19
+msgid "Rotate documents with a preview of the result"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:46
+msgid "Choose what to do with a file"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:50
+msgid "Merge files in any order"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:54
+msgid "Split a document by page ranges"
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:58
+msgid "Rotate with a preview"
+msgstr ""
+
+#: src/backend.rs:49
+#, python-brace-format
+msgid "“{program}” is not installed"
+msgstr ""
+
+#: src/backend.rs:53
+msgid "The file is protected with a password"
+msgstr ""
+
+#: src/backend.rs:56
+msgid "The result would not be smaller than the original, so it was not saved. Try a lower quality."
+msgstr ""
+
+#: src/backend.rs:59
+#, python-brace-format
+msgid "{program} could not process the file"
+msgstr ""
+
+#: src/backend.rs:323
+msgid "The file is damaged or is not a PDF"
+msgstr ""
+
+#: src/compress.rs:22
+msgid "Smallest"
+msgstr ""
+
+#: src/compress.rs:23
+msgid "72 dpi images, for screens"
+msgstr ""
+
+#: src/compress.rs:27
+msgid "Balanced"
+msgstr ""
+
+#: src/compress.rs:28
+msgid "150 dpi images, for reading and sharing"
+msgstr ""
+
+#: src/compress.rs:32
+msgid "High"
+msgstr ""
+
+#: src/compress.rs:33
+msgid "300 dpi images, for printing"
+msgstr ""
+
+#: src/compress.rs:37
+msgid "Maximum"
+msgstr ""
+
+#: src/compress.rs:38
+msgid "300 dpi images and original colors, for professional printing"
+msgstr ""
+
+#: src/compress.rs:44
+msgid "_Compress…"
+msgstr ""
+
+#: src/compress.rs:50
+msgid "Quality"
+msgstr ""
+
+#: src/compress.rs:58 src/window.rs:30
+msgid "Compress"
+msgstr ""
+
+#: src/compress.rs:59
+msgid "Compressing…"
+msgstr ""
+
+#: src/compress.rs:66
+msgid "Save Compressed File"
+msgstr ""
+
+#: src/compress.rs:69
+msgid "Could Not Compress the File"
+msgstr ""
+
+#: src/compress.rs:75
+#, python-brace-format
+msgid "Reduced from {before} to {after}"
+msgstr ""
+
+#. Translators: name suggested for the new file, without the extension.
+#: src/compress.rs:90
+#, python-brace-format
+msgid "{name}-compressed"
+msgstr ""
+
+#: src/files.rs:14
+msgid "PDF files"
+msgstr ""
+
+#: src/files.rs:20
+msgid "Open Files"
+msgstr ""
+
+#: src/files.rs:80
+msgid "Choose a local folder"
+msgstr ""
+
+#: src/files.rs:88
+msgid "Could not open the file chooser"
+msgstr ""
+
+#: src/files.rs:97
+msgid "Only local PDF files can be opened"
+msgstr ""
+
+#: src/i18n.rs:89 src/i18n.rs:93
+#, python-brace-format
+msgid "{count} page"
+msgid_plural "{count} pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/merge.rs:25
+msgid "_Add Files…"
+msgstr ""
+
+#: src/merge.rs:33
+msgid "Files"
+msgstr ""
+
+#: src/merge.rs:38
+msgid "_Merge…"
+msgstr ""
+
+#: src/merge.rs:58
+msgid "They are joined in this order. Drag to rearrange them."
+msgstr ""
+
+#: src/merge.rs:60
+msgid "Add at least two files to merge them"
+msgstr ""
+
+#: src/merge.rs:100 src/window.rs:44
+msgid "Merge"
+msgstr ""
+
+#: src/merge.rs:100
+msgid "Merging…"
+msgstr ""
+
+#: src/merge.rs:108
+msgid "Save Merged File"
+msgstr ""
+
+#. Translators: name suggested for the new file, without the extension.
+#: src/merge.rs:110
+msgid "merged"
+msgstr ""
+
+#: src/merge.rs:115
+msgid "Could Not Merge the Files"
+msgstr ""
+
+#: src/merge.rs:120
+#, python-brace-format
+msgid "Created a PDF with {count} page"
+msgid_plural "Created a PDF with {count} pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/merge.rs:240
+msgid "Move _Up"
+msgstr ""
+
+#: src/merge.rs:241
+msgid "Move _Down"
+msgstr ""
+
+#: src/merge.rs:244
+msgid "Move"
+msgstr ""
+
+#: src/merge.rs:253
+msgid "Remove"
+msgstr ""
+
+#: src/ranges.rs:43
+#, python-brace-format
+msgid "“{text}” is not a page range"
+msgstr ""
+
+#: src/ranges.rs:47
+#, python-brace-format
+msgid "“{text}” ends before it starts"
+msgstr ""
+
+#: src/ranges.rs:51
+#, python-brace-format
+msgid "“{range}” is repeated"
+msgstr ""
+
+#: src/ranges.rs:55
+#, python-brace-format
+msgid "“{range}” is outside the document, which has {count} page"
+msgid_plural "“{range}” is outside the document, which has {count} pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/rotate.rs:28
+msgid "Preview of the first page"
+msgstr ""
+
+#: src/rotate.rs:40
+msgid "Preview not available"
+msgstr ""
+
+#: src/rotate.rs:52
+msgid "Rotate Left"
+msgstr ""
+
+#: src/rotate.rs:53
+msgid "Rotate Right"
+msgstr ""
+
+#: src/rotate.rs:68
+msgid "First Page"
+msgstr ""
+
+#: src/rotate.rs:69 src/split.rs:92
+msgid "Reading the document…"
+msgstr ""
+
+#: src/rotate.rs:73
+msgid "_Rotate…"
+msgstr ""
+
+#: src/rotate.rs:116 src/window.rs:51
+msgid "Rotate"
+msgstr ""
+
+#: src/rotate.rs:116
+msgid "Rotating…"
+msgstr ""
+
+#: src/rotate.rs:125
+msgid "Save Rotated File"
+msgstr ""
+
+#: src/rotate.rs:128
+msgid "Could Not Rotate the File"
+msgstr ""
+
+#: src/rotate.rs:134
+#, python-brace-format
+msgid "Rotated {count} page"
+msgid_plural "Rotated {count} pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/rotate.rs:154
+#, python-brace-format
+msgid "{count} page will be rotated"
+msgid_plural "All {count} pages will be rotated"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/rotate.rs:208
+msgid "Not rotated"
+msgstr ""
+
+#: src/rotate.rs:209
+msgid "90° to the right"
+msgstr ""
+
+#: src/rotate.rs:210
+msgid "180°"
+msgstr ""
+
+#: src/rotate.rs:211
+msgid "90° to the left"
+msgstr ""
+
+#. Translators: name suggested for the new file, without the extension.
+#: src/rotate.rs:243
+#, python-brace-format
+msgid "{name}-rotated"
+msgstr ""
+
+#: src/split.rs:30
+msgid "Page Range"
+msgstr ""
+
+#: src/split.rs:31
+msgid "Extract pages into a single PDF"
+msgstr ""
+
+#: src/split.rs:35
+msgid "Several Ranges"
+msgstr ""
+
+#: src/split.rs:36
+msgid "Create a PDF for each range"
+msgstr ""
+
+#: src/split.rs:40
+msgid "Every Page"
+msgstr ""
+
+#: src/split.rs:41
+msgid "Create a PDF for each page"
+msgstr ""
+
+#: src/split.rs:66
+msgid "Ranges"
+msgstr ""
+
+#: src/split.rs:67
+msgid "_Split…"
+msgstr ""
+
+#: src/split.rs:69
+msgid "From Page"
+msgstr ""
+
+#: src/split.rs:70
+msgid "To Page"
+msgstr ""
+
+#: src/split.rs:91
+msgid "Pages to Extract"
+msgstr ""
+
+#: src/split.rs:119 src/window.rs:37
+msgid "Split"
+msgstr ""
+
+#: src/split.rs:119
+msgid "Splitting…"
+msgstr ""
+
+#: src/split.rs:143
+#, python-brace-format
+msgid "The document has {count} page"
+msgid_plural "The document has {count} pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/split.rs:178
+msgid "For example: 1-7, 9-10, 23-40"
+msgstr ""
+
+#: src/split.rs:180
+#, python-brace-format
+msgid "{count} PDF will be created"
+msgid_plural "{count} PDFs will be created"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/split.rs:214
+msgid "Save Extracted Pages"
+msgstr ""
+
+#: src/split.rs:217 src/split.rs:257
+msgid "Could Not Split the File"
+msgstr ""
+
+#: src/split.rs:222
+#, python-brace-format
+msgid "Extracted {count} page"
+msgid_plural "Extracted {count} pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/split.rs:254
+msgid "Choose Where to Save the Files"
+msgstr ""
+
+#: src/split.rs:263
+#, python-brace-format
+msgid "Created {count} PDF"
+msgid_plural "Created {count} PDFs"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/task.rs:61 src/task.rs:218
+msgid "_Cancel"
+msgstr ""
+
+#: src/task.rs:199
+msgid "Replace File?"
+msgstr ""
+
+#: src/task.rs:201
+#, python-brace-format
+msgid "“{name}” already exists in that folder. Its contents will be lost."
+msgstr ""
+
+#: src/task.rs:206
+msgid "Replace Files?"
+msgstr ""
+
+#: src/task.rs:208
+#, python-brace-format
+msgid "“{name}” and {count} more file already exist in that folder. Their contents will be lost."
+msgid_plural "“{name}” and {count} more files already exist in that folder. Their contents will be lost."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/task.rs:219
+msgid "_Replace"
+msgstr ""
+
+#: src/task.rs:240
+msgid "Large files can take several minutes"
+msgstr ""
+
+#: src/task.rs:248
+msgid "Show in Files"
+msgstr ""
+
+#: src/task.rs:267
+msgid "File Not Compressed"
+msgstr ""
+
+#: src/task.rs:271
+msgid "_Close"
+msgstr ""
+
+#: src/window.rs:31
+msgid "Reduce the size of a PDF file"
+msgstr ""
+
+#: src/window.rs:38
+msgid "Extract pages or divide a PDF into several"
+msgstr ""
+
+#: src/window.rs:45
+msgid "Join several PDF files into one"
+msgstr ""
+
+#: src/window.rs:52
+msgid "Turn the pages of a PDF file"
+msgstr ""
+
+#: src/window.rs:124
+msgid "Wait for the current task to finish"
+msgstr ""
+
+#: src/window.rs:138
+msgid "_Open Files…"
+msgstr ""
+
+#: src/window.rs:148
+msgid "Drag and drop PDF files here"
+msgstr ""
+
+#: src/window.rs:154
+#, python-brace-format
+msgid "_About {app}"
+msgstr ""
+
+#: src/window.rs:159
+msgid "Main Menu"
+msgstr ""
+
+#: src/window.rs:188
+#, python-brace-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.rs:200
+msgid "What do you want to do?"
+msgstr ""
+
+#: src/window.rs:210
+msgid "Only available for a single file"
+msgstr ""
+
+#: src/window.rs:241
+msgid "Tools"
+msgstr ""
+
+#. Translators: write your name here, and optionally your website or email.
+#: src/window.rs:268
+msgid "translator-credits"
+msgstr ""
+
+#: src/window.rs:273
+msgid "Based on"
+msgstr ""
