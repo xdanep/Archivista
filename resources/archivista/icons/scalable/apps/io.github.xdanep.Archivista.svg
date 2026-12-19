@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="wood" x1="-13" x2="13" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#cdab8f"/>
+      <stop offset=".45" stop-color="#b5835a"/>
+      <stop offset="1" stop-color="#865e3c"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(-5)">
+  <!-- Document: front profile, sheet, folded corner -->
+  <path fill="#9a9996" d="M14 60h80v48a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z"/>
+  <path fill="#edecea" d="M22 12h48l24 24v68a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V20a8 8 0 0 1 8-8z"/>
+  <path fill="#c0bfbc" d="M70 12l24 24H76a6 6 0 0 1-6-6z"/>
+
+  <!-- Text -->
+  <g fill="#a9a8a5">
+    <rect x="26" y="28" width="32" height="6" rx="3"/>
+    <rect x="26" y="42" width="54" height="6" rx="3"/>
+    <rect x="26" y="56" width="36" height="6" rx="3"/>
+  </g>
+
+  <!-- Stamped mark -->
+  <circle cx="40" cy="88" r="14" fill="none" stroke="#e01b24" stroke-width="4"/>
+  <path d="M34 88l4.5 4.5 8-9" fill="none" stroke="#e01b24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Rubber stamp -->
+  <g transform="translate(86 86) rotate(32)">
+    <rect x="-23" y="8" width="46" height="9" rx="3" fill="#a51d2d"/>
+    <path fill="url(#wood)" d="M0-62a14 14 0 0 1 14 14c0 9-7 14-7 24 0 6 3 10 6 12h-26c3-2 6-6 6-12 0-10-7-15-7-24a14 14 0 0 1 14-14z"/>
+    <rect x="-14" y="-15" width="28" height="9" rx="2" fill="#f5c211"/>
+    <rect x="-27" y="-8" width="54" height="20" rx="4" fill="#3d3846"/>
+    <path fill="#5e5c64" d="M-23-8h46a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-46a4 4 0 0 1-4-4V-4a4 4 0 0 1 4-4z"/>
+  </g>
+  </g>
+</svg>

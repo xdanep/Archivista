@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <!-- GTK adds <application id path>/icons to the icon theme automatically. -->
+  <gresource prefix="/io/github/xdanep/Archivista">
+    <file>icons/scalable/apps/io.github.xdanep.Archivista.svg</file>
+    <file>icons/symbolic/apps/io.github.xdanep.Archivista-symbolic.svg</file>
+  </gresource>
+</gresources>
