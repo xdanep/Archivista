@@ -9,8 +9,7 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/xdanep/Archivista"
 publish = false
 
-# The AppImage is built on Ubuntu 24.04: do not enable features newer than
-# GTK 4.14 / libadwaita 1.5.
+# The oldest versions that can build the app. The AppImage includes newer ones.
 [dependencies]
 adw = { package = "libadwaita", version = "0.9.2", features = ["v1_5"] }
 gettext-rs = { version = "0.9", features = ["gettext-system"] }

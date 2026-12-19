@@ -11,7 +11,7 @@ export XDG_DATA_DIRS="$usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export GS_LIB="$gs/Resource/Init:$gs/lib:$gs/Resource/Font:$gs/iccprofiles:$gs/fonts"
 
 # The plugins of the system are made for its own version of these libraries.
-export GDK_PIXBUF_MODULE_FILE="$usr/lib/gdk-pixbuf-loaders.cache"
+export GDK_PIXBUF_MODULE_FILE=/dev/null
 export GIO_MODULE_DIR="$usr/lib/gio-modules"
 export GTK_EXE_PREFIX="$usr"
 unset GIO_EXTRA_MODULES GTK_PATH

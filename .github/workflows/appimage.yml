@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    # The oldest system with the GTK and libadwaita that the app needs.
+    # The AppImage runs on this system and newer ones.
     container: ubuntu:24.04
     env:
       DEBIAN_FRONTEND: noninteractive
@@ -24,10 +24,18 @@ jobs:
           rm -f /etc/dpkg/dpkg.cfg.d/excludes
           apt-get update
           apt-get install -y --no-install-recommends \
-            adwaita-icon-theme build-essential ca-certificates curl \
-            desktop-file-utils dpkg-dev file fonts-droid-fallback fonts-urw-base35 gettext ghostscript git \
-            language-pack-gnome-es libadwaita-1-dev libgtk-4-dev librsvg2-common \
-            poppler-data qpdf shared-mime-info
+            bison build-essential ca-certificates curl dconf-gsettings-backend \
+            desktop-file-utils dpkg-dev file flex fonts-droid-fallback \
+            fonts-urw-base35 gettext ghostscript git glslc gperf \
+            gtk-update-icon-cache libdrm-dev libepoxy-dev libexpat1-dev libffi-dev \
+            libfreetype-dev libfribidi-dev libgdk-pixbuf-2.0-dev libgraphene-1.0-dev \
+            libjpeg-dev liblzo2-dev libmount-dev libpcre2-dev libpixman-1-dev \
+            libpng-dev librsvg2-bin libselinux1-dev libthai-dev libtiff-dev \
+            libvulkan-dev libx11-xcb-dev libxcb-render0-dev libxcb-shm0-dev \
+            libxcursor-dev libxdamage-dev libxext-dev libxi-dev libxinerama-dev \
+            libxkbcommon-dev libxml2-dev libxrandr-dev libxrender-dev \
+            ninja-build patchelf poppler-data python3-packaging python3-venv qpdf \
+            sassc shared-mime-info zlib1g-dev zsync
 
       - uses: actions/checkout@v7
 
@@ -36,6 +44,25 @@ jobs:
           curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
+      - uses: actions/cache@v6
+        id: libraries
+        with:
+          path: /opt/archivista
+          key: libraries-${{ hashFiles('appimage/libraries.sh') }}
+
+      - name: Build GTK and libadwaita
+        if: steps.libraries.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv --system-site-packages /opt/meson
+          /opt/meson/bin/pip install --quiet meson==1.12.1
+          PATH="/opt/meson/bin:$PATH" appimage/libraries.sh /opt/archivista
+
+      - name: Use GTK and libadwaita
+        run: |
+          echo "PKG_CONFIG_PATH=/opt/archivista/lib/pkgconfig:/opt/archivista/share/pkgconfig" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=/opt/archivista/lib" >> "$GITHUB_ENV"
+          echo /opt/archivista/bin >> "$GITHUB_PATH"
+
       - name: Test
         run: make translations && cargo test --locked
 
@@ -43,19 +70,20 @@ jobs:
         run: make build
 
       - name: Package
-        run: appimage/build.sh
+        run: appimage/build.sh /opt/archivista
 
       - name: Download the sources of the included packages
         run: |
           mkdir -p target/appimage/sources
           cd target/appimage/sources
           xargs apt-get source --download-only < ../sources.txt
+          cp /opt/archivista/sources/* .
           du -sh .
 
       - uses: actions/upload-artifact@v7
         with:
           name: Archivista-AppImage
-          path: target/appimage/*.AppImage
+          path: target/appimage/*.AppImage*
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
