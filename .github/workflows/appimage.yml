@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: AppImage
+
+on:
+  push:
+    branches: [appimage]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    # The oldest system with the GTK and libadwaita that the app needs.
+    container: ubuntu:24.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install dependencies
+        run: |
+          sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          # The image leaves out translations and licenses, and both are needed.
+          rm -f /etc/dpkg/dpkg.cfg.d/excludes
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            adwaita-icon-theme build-essential ca-certificates curl \
+            desktop-file-utils dpkg-dev file fonts-urw-base35 gettext ghostscript git \
+            language-pack-gnome-es libadwaita-1-dev libgtk-4-dev librsvg2-common \
+            poppler-data qpdf shared-mime-info
+
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Test
+        run: make translations && cargo test --locked
+
+      - name: Build
+        run: make build
+
+      - name: Package
+        run: appimage/build.sh
+
+      - name: Download the sources of the included packages
+        run: |
+          mkdir -p target/appimage/sources
+          cd target/appimage/sources
+          xargs apt-get source --download-only < ../sources.txt
+          du -sh .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Archivista-AppImage
+          path: target/appimage/*.AppImage
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Sources
+          path: target/appimage/sources
+          compression-level: 0
+          retention-days: 7

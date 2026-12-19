@@ -21,6 +21,27 @@ pub fn init() {
     }
 }
 
+/// Uses the translations of the libraries that come with the app, as in the
+/// AppImage. Must be called once they have started, as they choose their own
+/// folder when they do.
+pub fn use_bundled_libraries() {
+    let folder = locale_folder();
+    let languages: Vec<_> = std::fs::read_dir(&folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .collect();
+    for domain in ["gtk40", "libadwaita"] {
+        let file = format!("LC_MESSAGES/{domain}.mo");
+        if languages
+            .iter()
+            .any(|language| language.path().join(&file).exists())
+        {
+            let _ = gettextrs::bindtextdomain(domain, &folder);
+        }
+    }
+}
+
 /// Found relative to the program, so that it works wherever it is installed.
 fn locale_folder() -> PathBuf {
     if cfg!(debug_assertions) {

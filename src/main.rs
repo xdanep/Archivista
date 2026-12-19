@@ -26,6 +26,7 @@ fn main() -> glib::ExitCode {
 
     let app = adw::Application::builder().application_id(APP_ID).build();
 
+    app.connect_startup(|_| i18n::use_bundled_libraries());
     app.connect_activate(|app| {
         // Launching the app again focuses the existing window.
         let window = app

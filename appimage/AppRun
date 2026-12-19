@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts Archivista with the programs and data inside the AppImage.
+
+APPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+usr="$APPDIR/usr"
+gs="$usr/share/ghostscript"
+
+export PATH="$usr/bin:$PATH"
+export XDG_DATA_DIRS="$usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export GS_LIB="$gs/Resource/Init:$gs/lib:$gs/Resource/Font:$gs/iccprofiles:$gs/fonts"
+
+# The plugins of the system are made for its own version of these libraries.
+export GDK_PIXBUF_MODULE_FILE="$usr/lib/gdk-pixbuf-loaders.cache"
+export GIO_MODULE_DIR="$usr/lib/gio-modules"
+export GTK_EXE_PREFIX="$usr"
+unset GIO_EXTRA_MODULES GTK_PATH
+
+exec "$usr/bin/archivista" "$@"
