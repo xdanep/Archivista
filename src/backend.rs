@@ -16,6 +16,8 @@ use std::{
 use gtk::{gio, glib};
 use tempfile::NamedTempFile;
 
+use crate::files;
+
 const QPDF: &str = "qpdf";
 const GHOSTSCRIPT: &str = "gs";
 
@@ -29,6 +31,11 @@ pub enum Error {
         program: &'static str,
         details: String,
     },
+    /// An error in one of several input files.
+    InFile {
+        name: String,
+        error: Box<Error>,
+    },
     Io(io::Error),
 }
 
@@ -37,11 +44,16 @@ impl fmt::Display for Error {
         match self {
             Self::MissingProgram(program) => write!(f, "“{program}” is not installed"),
             Self::PasswordRequired => write!(f, "The file is protected with a password"),
-            Self::NotSmaller => write!(f, "The file is already smaller than the result"),
+            Self::NotSmaller => write!(
+                f,
+                "The result would not be smaller than the original, so it was not saved. \
+                 Try a lower quality."
+            ),
             Self::Failed { program, details } if details.is_empty() => {
                 write!(f, "{program} could not process the file")
             }
             Self::Failed { details, .. } => write!(f, "{details}"),
+            Self::InFile { name, error } => write!(f, "{name}: {error}"),
             Self::Io(error) => write!(f, "{error}"),
         }
     }
@@ -125,6 +137,34 @@ pub async fn compress(input: &Path, output: &Path, quality: Quality) -> Result<S
 
     result.save()?;
     Ok(sizes)
+}
+
+/// Joins the files in order and returns the number of pages of the result.
+pub async fn merge(inputs: &[PathBuf], output: &Path) -> Result<u32, Error> {
+    let mut pages = 0;
+    for input in inputs {
+        // Checked one by one to tell which file has the problem.
+        pages += page_count(input).await.map_err(|error| Error::InFile {
+            name: files::name(input),
+            error: Box::new(error),
+        })?;
+    }
+
+    let result = Output::new(output)?;
+    let mut args: Vec<&OsStr> = vec!["--empty".as_ref(), "--pages".as_ref()];
+    args.extend(inputs.iter().map(|input| input.as_os_str()));
+    args.extend(["--".as_ref(), result.file.path().as_os_str()]);
+    let run = run(QPDF, &args, None).await?;
+
+    if !matches!(run.status, 0 | 3) || page_count(result.file.path()).await? != pages {
+        return Err(Error::Failed {
+            program: QPDF,
+            details: String::new(),
+        });
+    }
+
+    result.save()?;
+    Ok(pages)
 }
 
 async fn page_count(file: &Path) -> Result<u32, Error> {
@@ -380,6 +420,65 @@ mod tests {
 
         assert!(matches!(error, Error::NotSmaller));
         assert!(!twice.exists());
+    }
+
+    /// Text of each page, to check their order.
+    fn text(path: &Path) -> String {
+        let output = Command::new(GHOSTSCRIPT)
+            .args(["-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=txtwrite"])
+            .args(["-sOutputFile=-".as_ref(), path.as_os_str()])
+            .output()
+            .unwrap();
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .split_whitespace()
+            .collect()
+    }
+
+    fn lettered(path: &Path, letter: char) {
+        let folder = path.parent().unwrap();
+        let status = Command::new(GHOSTSCRIPT)
+            .current_dir(folder)
+            .args(["-q", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite"])
+            .args(["-sOutputFile=lettered.tmp", "-c"])
+            .arg(format!(
+                "/Helvetica findfont 20 scalefont setfont 1 1 2 {{72 700 moveto ({letter}) show 9 string cvs show showpage}} for"
+            ))
+            .status()
+            .unwrap();
+        assert!(status.success());
+        fs::rename(folder.join("lettered.tmp"), path).unwrap();
+    }
+
+    #[test]
+    fn merges_in_order_even_over_an_input() {
+        let folder = tempfile::tempdir().unwrap();
+        let (a, b) = (
+            folder.path().join("a 1-2.pdf"),
+            folder.path().join("ñ %d.pdf"),
+        );
+        lettered(&a, 'A');
+        lettered(&b, 'B');
+
+        let inputs = [b.clone(), a.clone(), b.clone()];
+        assert_eq!(wait(merge(&inputs, &a)).unwrap(), 6);
+
+        assert_eq!(text(&a), "B1B2A1A2B1B2");
+        assert_eq!(entries(folder.path()), 2);
+    }
+
+    #[test]
+    fn merge_names_the_file_with_the_problem() {
+        let folder = tempfile::tempdir().unwrap();
+        let (good, bad) = (folder.path().join("a.pdf"), folder.path().join("bad.pdf"));
+        let output = folder.path().join("c.pdf");
+        sample(&good, 1);
+        fs::write(&bad, "not a pdf").unwrap();
+
+        let error = wait(merge(&[good, bad], &output)).unwrap_err();
+
+        assert!(error.to_string().starts_with("bad.pdf: "), "{error}");
+        assert!(!output.exists());
     }
 
     #[test]

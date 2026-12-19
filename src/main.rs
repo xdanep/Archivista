@@ -2,6 +2,9 @@
 
 mod backend;
 mod compress;
+mod files;
+mod merge;
+mod task;
 mod window;
 
 use adw::prelude::*;

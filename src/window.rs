@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::{path::PathBuf, rc::Rc};
+
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use crate::{APP_ID, APP_NAME, compress};
+use crate::{APP_ID, APP_NAME, compress, files, merge};
 
-#[derive(Clone, Copy, PartialEq)]
 enum ToolKind {
     Compress,
     Split,
@@ -76,7 +77,13 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
             navigation,
             #[weak]
             toasts,
-            move |window: &adw::ApplicationWindow, _, _| choose_files(window, &navigation, &toasts)
+            move |window: &adw::ApplicationWindow, _, _| {
+                let window = window.clone();
+                glib::spawn_future_local(async move {
+                    let chosen = files::open(Some(window.upcast_ref()), &toasts).await;
+                    show_tools(&navigation, &toasts, &chosen);
+                });
+            }
         ))
         .build();
     let about = gio::ActionEntry::builder("about")
@@ -94,7 +101,7 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
         false,
         move |_, value, _, _| match value.get::<gdk::FileList>() {
             Ok(list) => {
-                show_tools(&navigation, &toasts, list.files());
+                show_tools(&navigation, &toasts, &list.files());
                 true
             }
             Err(_) => false,
@@ -105,51 +112,8 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
     window
 }
 
-fn choose_files(
-    window: &adw::ApplicationWindow,
-    navigation: &adw::NavigationView,
-    toasts: &adw::ToastOverlay,
-) {
-    let filter = gtk::FileFilter::new();
-    filter.set_name(Some("PDF files"));
-    filter.add_mime_type("application/pdf");
-    let filters = gio::ListStore::new::<gtk::FileFilter>();
-    filters.append(&filter);
-
-    let dialog = gtk::FileDialog::builder()
-        .title("Open Files")
-        .filters(&filters)
-        .build();
-
-    dialog.open_multiple(
-        Some(window),
-        gio::Cancellable::NONE,
-        glib::clone!(
-            #[weak]
-            navigation,
-            #[weak]
-            toasts,
-            move |result| match result {
-                Ok(list) => {
-                    let files = list.iter::<gio::File>().flatten().collect();
-                    show_tools(&navigation, &toasts, files);
-                }
-                Err(error) if error.matches(gtk::DialogError::Dismissed) => {}
-                Err(error) => {
-                    eprintln!("Could not open the file chooser: {error}");
-                    toasts.add_toast(adw::Toast::new("Could not open the file chooser"));
-                }
-            }
-        ),
-    );
-}
-
 /// Shows the tools for the given files, replacing any previous selection.
-fn show_tools(
-    navigation: &adw::NavigationView,
-    toasts: &adw::ToastOverlay,
-    mut files: Vec<gio::File>,
-) {
+fn show_tools(navigation: &adw::NavigationView, toasts: &adw::ToastOverlay, files: &[gio::File]) {
     // A page that cannot be left has a running task.
     if navigation
         .visible_page()
@@ -159,24 +123,11 @@ fn show_tools(
         return;
     }
 
-    let total = files.len();
-    files.retain(is_local_pdf);
-
-    if files.len() < total {
-        toasts.add_toast(adw::Toast::new("Only local PDF files can be opened"));
-    }
-    if !files.is_empty() {
+    let paths = files::local_pdfs(files, toasts);
+    if !paths.is_empty() {
         navigation.pop_to_tag("welcome");
-        navigation.push(&tools_page(navigation, toasts, &files));
+        navigation.push(&tools_page(navigation, toasts, paths));
     }
-}
-
-/// Cheap check by file name; qpdf validates the contents later.
-fn is_local_pdf(file: &gio::File) -> bool {
-    file.path().is_some_and(|path| {
-        path.extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case("pdf"))
-    })
 }
 
 fn welcome_page() -> adw::NavigationPage {
@@ -215,13 +166,9 @@ fn welcome_page() -> adw::NavigationPage {
 fn tools_page(
     navigation: &adw::NavigationView,
     toasts: &adw::ToastOverlay,
-    files: &[gio::File],
+    paths: Vec<PathBuf>,
 ) -> adw::NavigationPage {
-    let names: Vec<String> = files
-        .iter()
-        .filter_map(|file| file.basename())
-        .map(|name| name.display().to_string())
-        .collect();
+    let names: Vec<String> = paths.iter().map(|path| files::name(path)).collect();
 
     // File names are plain text, not markup.
     let selection = adw::ActionRow::builder()
@@ -241,9 +188,9 @@ fn tools_page(
     let tools_group = adw::PreferencesGroup::builder()
         .title("What do you want to do?")
         .build();
-    let path = files.first().and_then(|file| file.path());
+    let paths: Rc<[PathBuf]> = paths.into();
     for tool in &TOOLS {
-        let available = files.len() == 1 || tool.multiple;
+        let available = paths.len() == 1 || tool.multiple;
         let row = adw::ActionRow::builder()
             .title(tool.title)
             .subtitle(if available {
@@ -262,11 +209,12 @@ fn tools_page(
             #[weak]
             toasts,
             #[strong]
-            path,
+            paths,
             move |_| {
-                let page = match (tool.kind, &path) {
-                    (ToolKind::Compress, Some(path)) => compress::page(path.clone(), &toasts),
-                    _ => tool_page(tool),
+                let page = match tool.kind {
+                    ToolKind::Compress => compress::page(paths[0].clone(), &toasts),
+                    ToolKind::Merge => merge::page(&paths, &toasts),
+                    ToolKind::Split | ToolKind::Rotate => tool_page(tool),
                 };
                 navigation.push(&page);
             }
@@ -318,20 +266,4 @@ fn about_dialog() -> adw::AboutDialog {
         &["Qpdf Tools by Silas Henrique https://github.com/silash35/qpdftools"],
     );
     dialog
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn accepts_only_local_pdfs() {
-        assert!(is_local_pdf(&gio::File::for_path("/tmp/a.pdf")));
-        assert!(is_local_pdf(&gio::File::for_path("/tmp/A & B.PDF")));
-        assert!(!is_local_pdf(&gio::File::for_path("/tmp/a.png")));
-        assert!(!is_local_pdf(&gio::File::for_path("/tmp/pdf")));
-        assert!(!is_local_pdf(&gio::File::for_uri(
-            "https://example.com/a.pdf"
-        )));
-    }
 }
