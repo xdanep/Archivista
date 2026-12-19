@@ -20,6 +20,8 @@ use crate::{files, ranges::PageRange};
 
 const QPDF: &str = "qpdf";
 const GHOSTSCRIPT: &str = "gs";
+/// Printed when Ghostscript gives up on a file but still exits successfully.
+const GHOSTSCRIPT_UNREADABLE: &str = "Couldn't initialise file";
 
 #[derive(Debug)]
 pub enum Error {
@@ -118,7 +120,7 @@ pub async fn compress(input: &Path, output: &Path, quality: Quality) -> Result<S
     .await?;
 
     if run.status != 0
-        || run.stderr.contains("Couldn't initialise file")
+        || run.stderr.contains(GHOSTSCRIPT_UNREADABLE)
         || page_count(result.file.path()).await? != pages
     {
         return Err(Error::Failed {
@@ -240,6 +242,59 @@ async fn write_range(input: &Path, range: PageRange, output: &Path) -> Result<()
         });
     }
     Ok(())
+}
+
+/// Turns every page clockwise and returns how many there are.
+pub async fn rotate(input: &Path, quarter_turns: u8, output: &Path) -> Result<u32, Error> {
+    let pages = page_count(input).await?;
+    let result = Output::new(output)?;
+    // The plus sign adds to the rotation that each page already has.
+    let angle = format!("--rotate=+{}", u32::from(quarter_turns % 4) * 90);
+    let args = [
+        input.as_os_str(),
+        result.file.path().as_os_str(),
+        angle.as_ref(),
+    ];
+    let run = run(QPDF, &args, None).await?;
+
+    if !matches!(run.status, 0 | 3) || page_count(result.file.path()).await? != pages {
+        return Err(Error::Failed {
+            program: QPDF,
+            details: String::new(),
+        });
+    }
+
+    result.save()?;
+    Ok(pages)
+}
+
+/// Renders the first page as a PNG image.
+pub async fn preview(input: &Path) -> Result<Vec<u8>, Error> {
+    let folder = tempfile::tempdir()?;
+    let args = [
+        "-q".as_ref(),
+        "-dNOPAUSE".as_ref(),
+        "-dBATCH".as_ref(),
+        "-sDEVICE=png16m".as_ref(),
+        "-sstdout=%stderr".as_ref(),
+        "-r72".as_ref(),
+        "-dTextAlphaBits=4".as_ref(),
+        "-dGraphicsAlphaBits=4".as_ref(),
+        "-dUseCropBox".as_ref(),
+        "-dFirstPage=1".as_ref(),
+        "-dLastPage=1".as_ref(),
+        "-sOutputFile=preview.png".as_ref(),
+        input.as_os_str(),
+    ];
+    let run = run(GHOSTSCRIPT, &args, Some(folder.path())).await?;
+
+    if run.status != 0 || run.stderr.contains(GHOSTSCRIPT_UNREADABLE) {
+        return Err(Error::Failed {
+            program: GHOSTSCRIPT,
+            details: String::new(),
+        });
+    }
+    Ok(fs::read(folder.path().join("preview.png"))?)
 }
 
 /// A temporary folder next to the final files, so that nothing is replaced
@@ -625,6 +680,29 @@ mod tests {
 
         let kept = fs::read_to_string(folder.path().join("x.pdf")).unwrap();
         assert_eq!(kept, "precious");
+        assert_eq!(entries(folder.path()), 2);
+    }
+
+    /// Width and height from the header of a PNG image.
+    fn png_size(png: &[u8]) -> (u32, u32) {
+        let number = |at: usize| u32::from_be_bytes(png[at..at + 4].try_into().unwrap());
+        (number(16), number(20))
+    }
+
+    #[test]
+    fn rotation_adds_to_the_existing_one() {
+        let folder = tempfile::tempdir().unwrap();
+        let (a, b) = (folder.path().join("a.pdf"), folder.path().join("b %d.pdf"));
+        lettered(&a, 'A', 3);
+        let (width, height) = png_size(&wait(preview(&a)).unwrap());
+        assert!(width < height);
+
+        assert_eq!(wait(rotate(&a, 1, &b)).unwrap(), 3);
+        assert_eq!(png_size(&wait(preview(&b)).unwrap()), (height, width));
+
+        // Over itself, and starting from an already rotated page.
+        wait(rotate(&b, 1, &b)).unwrap();
+        assert_eq!(png_size(&wait(preview(&b)).unwrap()), (width, height));
         assert_eq!(entries(folder.path()), 2);
     }
 

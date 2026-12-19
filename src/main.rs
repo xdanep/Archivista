@@ -5,6 +5,7 @@ mod compress;
 mod files;
 mod merge;
 mod ranges;
+mod rotate;
 mod split;
 mod task;
 mod widgets;

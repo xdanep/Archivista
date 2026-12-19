@@ -5,7 +5,7 @@ use std::{path::PathBuf, rc::Rc};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use crate::{APP_ID, APP_NAME, compress, files, merge, split};
+use crate::{APP_ID, APP_NAME, compress, files, merge, rotate, split};
 
 enum ToolKind {
     Compress,
@@ -215,7 +215,7 @@ fn tools_page(
                     ToolKind::Compress => compress::page(paths[0].clone(), &toasts),
                     ToolKind::Merge => merge::page(&paths, &toasts),
                     ToolKind::Split => split::page(paths[0].clone(), &toasts),
-                    ToolKind::Rotate => tool_page(tool),
+                    ToolKind::Rotate => rotate::page(paths[0].clone(), &toasts),
                 };
                 navigation.push(&page);
             }
@@ -228,17 +228,6 @@ fn tools_page(
     content.add(&tools_group);
 
     page("Tools", &adw::HeaderBar::new(), &content)
-}
-
-/// Placeholder until each tool gets its own page.
-fn tool_page(tool: &Tool) -> adw::NavigationPage {
-    let content = adw::StatusPage::builder()
-        .icon_name(tool.icon)
-        .title(tool.title)
-        .description("This tool is not available yet")
-        .build();
-
-    page(tool.title, &adw::HeaderBar::new(), &content)
 }
 
 pub fn page(
