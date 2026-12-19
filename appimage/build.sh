@@ -83,15 +83,19 @@ done < po/LINGUAS
     --custom-apprun appimage/AppRun
 
 # Licenses of everything included, and the list of sources to offer.
+owners() { # file...
+    dpkg -S "$@" 2>/dev/null | sed 's|: /.*||' | tr ',' '\n' | tr -d ' ' | cut -d: -f1
+}
 packages=$({
-    echo ghostscript
     echo adwaita-icon-theme
-    dpkg -S "$(readlink -f "$gs_data/Resource/Init/gs_init.ps")" | cut -d: -f1
-    find "$gs_data" -type l -exec readlink -f {} + | sort -u | xargs -r dpkg -S 2>/dev/null | cut -d: -f1
-    find "$usr/lib" -maxdepth 1 -name '*.so*' -printf '%f\n' | while read -r name; do
-        dpkg -S "*/$name" | cut -d: -f1 | head -n 1
-    done
+    echo ghostscript
     echo qpdf
+    for folder in Resource lib iccprofiles fonts; do
+        [ ! -d "$gs_data/$folder" ] || find -L "$gs_data/$folder" -type f -exec readlink -f {} +
+    done | sort -u | while read -r file; do owners "$file"; done
+    find "$usr/lib" -maxdepth 1 -name '*.so*' -printf '%f\n' | while read -r name; do
+        owners "*/$name" | head -n 1
+    done
 } | sort -u)
 doc=$usr/share/doc
 for package in $packages; do
