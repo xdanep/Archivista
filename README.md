@@ -16,7 +16,12 @@ on your computer: files are never uploaded.
 Original files are only replaced when you choose to, and only after the new file
 is complete.
 
-> Archivista is in development and has no releases yet.
+## Installing
+
+Download the AppImage from the
+[latest release](https://github.com/xdanep/Archivista/releases/latest), allow it
+to run and open it. It includes everything the app needs, and works on Ubuntu
+24.04, Debian 13, Fedora 40 and systems of the same age or newer (x86_64).
 
 ## Building
 
@@ -43,9 +48,9 @@ make build
 sudo make install
 ```
 
-GitHub Actions builds an AppImage on each change, with the scripts in `appimage`.
-It includes everything the app needs, and runs on Ubuntu 24.04 and systems of
-the same age or newer.
+GitHub Actions builds an AppImage on each change, with the scripts in
+`appimage`. A tag such as `v0.1.0` also prepares a draft release with the text in
+`.github/release-notes.md`.
 
 Before sending a change, run `make check`. It also needs `desktop-file-utils` and
 `appstream`.

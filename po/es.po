@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-19 13:27-0600\n"
+"POT-Creation-Date: 2026-12-19 16:41-0600\n"
 "PO-Revision-Date: 2026-12-19 13:27-0600\n"
 "Last-Translator: Aniel Castañeda Borrego\n"
 "Language-Team: Spanish\n"
@@ -73,6 +73,10 @@ msgstr "Divide un documento por rangos de páginas"
 #: data/io.github.xdanep.Archivista.metainfo.xml:58
 msgid "Rotate with a preview"
 msgstr "Gira con vista previa"
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:66
+msgid "First version of Archivista."
+msgstr "Primera versión de Archivista."
 
 #: src/backend.rs:49
 #, python-brace-format
@@ -183,7 +187,7 @@ msgstr "No se pudo abrir el selector de archivos"
 msgid "Only local PDF files can be opened"
 msgstr "Solo se pueden abrir archivos PDF locales"
 
-#: src/i18n.rs:89 src/i18n.rs:93
+#: src/i18n.rs:110 src/i18n.rs:114
 #, python-brace-format
 msgid "{count} page"
 msgid_plural "{count} pages"
