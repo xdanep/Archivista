@@ -3,7 +3,7 @@ name: AppImage
 
 on:
   push:
-    branches: [appimage]
+    branches: [adwaita]
   workflow_dispatch:
 
 permissions:

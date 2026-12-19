@@ -43,6 +43,10 @@ make build
 sudo make install
 ```
 
+GitHub Actions builds an AppImage on each change, with the scripts in `appimage`.
+It includes everything the app needs, and runs on Ubuntu 24.04 and systems of
+the same age or newer.
+
 Before sending a change, run `make check`. It also needs `desktop-file-utils` and
 `appstream`.
 

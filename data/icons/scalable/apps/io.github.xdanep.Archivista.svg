@@ -22,9 +22,9 @@
     <rect x="26" y="56" width="36" height="6" rx="3"/>
   </g>
 
-  <!-- Stamped mark -->
-  <circle cx="40" cy="88" r="14" fill="none" stroke="#e01b24" stroke-width="4"/>
-  <path d="M34 88l4.5 4.5 8-9" fill="none" stroke="#e01b24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stamped mark: without strokes, as GTK draws them thinner -->
+  <path fill="#e01b24" fill-rule="evenodd" d="M40 72a16 16 0 0 1 0 32a16 16 0 0 1 0-32zM40 76a12 12 0 0 0 0 24a12 12 0 0 0 0-24z"/>
+  <path fill="#e01b24" d="M35.41 86.59L38.41 89.59 45.01 82.17A2 2 0 0 1 47.99 84.83L39.99 93.83A2 2 0 0 1 37.09 93.91L32.59 89.41A2 2 0 0 1 35.41 86.59z"/>
 
   <!-- Rubber stamp -->
   <g transform="translate(86 86) rotate(32)">
