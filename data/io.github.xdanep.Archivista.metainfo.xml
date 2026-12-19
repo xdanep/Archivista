@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.xdanep.Archivista</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Archivista</name>
+  <summary>Compress, split, merge and rotate PDFs</summary>
+  <developer id="io.github.xdanep">
+    <name translate="no">Aniel Castañeda Borrego</name>
+  </developer>
+
+  <description>
+    <p>Archivista takes care of the everyday paperwork with PDF files, without uploading them anywhere.</p>
+    <ul>
+      <li>Compress files with four levels of quality</li>
+      <li>Split a document by page ranges, or into single pages</li>
+      <li>Merge several files in the order you choose</li>
+      <li>Rotate documents with a preview of the result</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.xdanep.Archivista.desktop</launchable>
+  <url type="homepage">https://github.com/xdanep/Archivista</url>
+  <url type="bugtracker">https://github.com/xdanep/Archivista/issues</url>
+  <url type="vcs-browser">https://github.com/xdanep/Archivista</url>
+
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#f9c9a0</color>
+    <color type="primary" scheme_preference="dark">#63452c</color>
+  </branding>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/tools.png</image>
+      <caption>Choose what to do with a file</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/merge.png</image>
+      <caption>Merge files in any order</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/split.png</image>
+      <caption>Split a document by page ranges</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/rotate.png</image>
+      <caption>Rotate with a preview</caption>
+    </screenshot>
+  </screenshots>
+</component>

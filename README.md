@@ -1,20 +1,62 @@
-<h1 align="center">Qpdf Tools</h1>
+<div align="center">
+  <img src="data/icons/scalable/apps/io.github.xdanep.Archivista.svg" width="128" alt="">
+  <h1>Archivista</h1>
+  <p>Compress, split, merge and rotate PDF files</p>
+  <img src="data/screenshots/tools.png" width="700" alt="The list of tools for a PDF file">
+</div>
 
-<p align="center">
-  <img src="https://img.shields.io/github/license/silash35/qpdftools">
-  <img src="https://img.shields.io/flathub/v/br.eng.silas.qpdftools">
-  <img src="https://github.com/silash35/qpdftools/workflows/build/badge.svg">
-  <img src="https://img.shields.io/github/stars/silash35/qpdftools">
-</p>
+Archivista is a GNOME app for everyday work with PDF files. Everything happens
+on your computer: files are never uploaded.
 
-> See installation info in the project [wiki](https://github.com/silash35/qpdftools/wiki).
+- **Compress** files with four levels of quality.
+- **Split** a document by page ranges, or into single pages.
+- **Merge** several files in the order you choose.
+- **Rotate** a document with a preview of the result.
 
-Qpdf Tools is an easy-to-use Qt interface for [Ghostscript](https://www.ghostscript.com/) and [QPDF](https://github.com/qpdf/qpdf), which makes it possible for normal users to manage their PDFs.
+Original files are only replaced when you choose to, and only after the new file
+is complete.
 
-<p align="center">
-  <img src="https://github.com/silash35/qpdftools/blob/master/resources/screenshots/menu-screen.png?raw=true)">
-</p>
+> Archivista is in development and has no releases yet.
 
-With Qpdf Tools, you can easily compress, split, merge and even rotate your pdf documents.
+## Building
 
-Go to the project [wiki](https://github.com/silash35/qpdftools/wiki) for more information
+You need Rust 1.92 or later, GTK 4.14, libadwaita 1.5 and GNU Make, including
+the development files of both libraries. [qpdf](https://github.com/qpdf/qpdf) and
+[Ghostscript](https://www.ghostscript.com/) must be installed to run the app.
+
+On Arch Linux:
+
+```sh
+sudo pacman -S --needed rust gtk4 libadwaita make qpdf ghostscript
+```
+
+Run it without installing:
+
+```sh
+cargo run
+```
+
+Install it in `/usr/local`, with its icon and menu entry:
+
+```sh
+make build
+sudo make install
+```
+
+Before sending a change, run `make check`. It also needs `desktop-file-utils` and
+`appstream`.
+
+## Credits
+
+Archivista began as a fork of [Qpdf Tools](https://github.com/silash35/qpdftools)
+by Silas Henrique, and was then rewritten in Rust with a new interface. The
+original app is in the public domain, and its code is still in the history of
+this repository.
+
+Much of the code was written with the help of AI (Claude).
+
+## License
+
+Copyright © 2026 Aniel Castañeda Borrego
+
+[GPL-3.0-or-later](LICENSE)

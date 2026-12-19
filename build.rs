@@ -2,8 +2,8 @@
 
 fn main() {
     glib_build_tools::compile_resources(
-        &["resources/archivista"],
-        "resources/archivista/archivista.gresource.xml",
+        &["data"],
+        "data/archivista.gresource.xml",
         "archivista.gresource",
     );
 }

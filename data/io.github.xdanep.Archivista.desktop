@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Archivista
+GenericName=PDF Tools
+Comment=Compress, split, merge and rotate PDF files
+Exec=archivista
+Icon=io.github.xdanep.Archivista
+Terminal=false
+StartupNotify=true
+Categories=GNOME;GTK;Office;
+Keywords=pdf;compress;split;merge;join;rotate;pages;
