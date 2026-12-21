@@ -39,8 +39,8 @@ msgid "Compress, split, merge and rotate PDFs"
 msgstr "Comprimir, dividir, unir y girar PDF"
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:14
-msgid "Archivista takes care of the everyday paperwork with PDF files, without uploading them anywhere."
-msgstr "Archivista te ayuda a trabajar con archivos PDF, sin subirlos a ningún lugar."
+msgid "Archivista takes care of the everyday paperwork with PDF files."
+msgstr "Archivista te ayuda a trabajar con archivos PDF."
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:16
 msgid "Compress files with four levels of quality"
@@ -75,8 +75,8 @@ msgid "Rotate with a preview"
 msgstr "Gira con vista previa"
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:66
-msgid "Archivista is now also available as a Flatpak, which can only access the files you choose."
-msgstr "Archivista ahora también está disponible como Flatpak, que solo puede acceder a los archivos que elijas."
+msgid "Archivista is now also available as a Flatpak."
+msgstr "Archivista ahora también está disponible como Flatpak."
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:72
 msgid "You can now open PDF files with Archivista from the file manager."

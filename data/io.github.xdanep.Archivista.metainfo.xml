@@ -11,7 +11,7 @@
   </developer>
 
   <description>
-    <p>Archivista takes care of the everyday paperwork with PDF files, without uploading them anywhere.</p>
+    <p>Archivista takes care of the everyday paperwork with PDF files.</p>
     <ul>
       <li>Compress files with four levels of quality</li>
       <li>Split a document by page ranges, or into single pages</li>
@@ -63,7 +63,7 @@
     <release version="0.1.2" date="2026-12-20">
       <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.1.2</url>
       <description>
-        <p>Archivista is now also available as a Flatpak, which can only access the files you choose.</p>
+        <p>Archivista is now also available as a Flatpak.</p>
       </description>
     </release>
     <release version="0.1.1" date="2026-12-19">

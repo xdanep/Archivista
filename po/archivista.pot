@@ -40,7 +40,7 @@ msgid "Compress, split, merge and rotate PDFs"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:14
-msgid "Archivista takes care of the everyday paperwork with PDF files, without uploading them anywhere."
+msgid "Archivista takes care of the everyday paperwork with PDF files."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:16
@@ -76,7 +76,7 @@ msgid "Rotate with a preview"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:66
-msgid "Archivista is now also available as a Flatpak, which can only access the files you choose."
+msgid "Archivista is now also available as a Flatpak."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:72
