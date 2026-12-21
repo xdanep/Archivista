@@ -1,0 +1,71 @@
+id: io.github.xdanep.Archivista
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: archivista
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+separate-locales: false
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - /share/doc
+  - /share/man
+  - /share/ghostscript/*/doc
+  - /share/ghostscript/*/examples
+  - '*.a'
+  - '*.la'
+modules:
+  - name: ghostscript
+    buildsystem: autotools
+    config-opts:
+      - --disable-cups
+      - --disable-gtk
+    sources:
+      - type: archive
+        url: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-10.08.1.tar.gz
+        sha256: a5e504299d3a605b86d7306d73f8be37a4531a492de2bccc22f4c3ff3b1c6594
+        x-checker-data:
+          type: anitya
+          project-id: 1157
+          url-template: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs${major}${minor}${patch}/ghostscript-$version.tar.gz
+
+  - name: qpdf
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DBUILD_STATIC_LIBS=OFF
+      - -DINSTALL_EXAMPLES=OFF
+    sources:
+      - type: archive
+        url: https://github.com/qpdf/qpdf/archive/refs/tags/v12.4.3.tar.gz
+        sha256: 92d3e8c7578569a44c54359fdf8a45bcbb42d2c0f5b9fa19311f878a3c88a896
+        x-checker-data:
+          type: anitya
+          project-id: 5542
+          url-template: https://github.com/qpdf/qpdf/archive/refs/tags/v$version.tar.gz
+
+  - name: archivista
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/archivista/cargo
+        CARGO_NET_OFFLINE: 'true'
+    build-commands:
+      - make build
+      - make install PREFIX=/app
+    sources:
+      - type: git
+        url: https://github.com/xdanep/Archivista.git
+        tag: v0.1.2
+        commit: cb64f9125ffd419ff729d828221ca57b3a5a7e36
+      - cargo-sources.json
