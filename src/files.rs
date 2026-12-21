@@ -2,10 +2,14 @@
 
 //! File choosers and checks shared by every page.
 
-use std::path::{Path, PathBuf};
+use std::{
+    ffi::OsString,
+    os::unix::ffi::OsStringExt,
+    path::{Path, PathBuf},
+};
 
 use adw::prelude::*;
-use gtk::gio;
+use gtk::{gio, glib};
 
 use crate::i18n::gettext;
 
@@ -82,7 +86,7 @@ fn local_path(file: &gio::File, toasts: &adw::ToastOverlay) -> Option<PathBuf> {
     path
 }
 
-fn report(error: &gtk::glib::Error, toasts: &adw::ToastOverlay) {
+fn report(error: &glib::Error, toasts: &adw::ToastOverlay) {
     if !error.matches(gtk::DialogError::Dismissed) {
         eprintln!("Could not open the file chooser: {error}");
         toasts.add_toast(adw::Toast::new(&gettext("Could not open the file chooser")));
@@ -121,6 +125,51 @@ fn has_pdf_type(file: &gio::File) -> bool {
     .is_some_and(|kind| gio::content_type_is_a(&kind, "application/pdf"))
 }
 
+/// The folder where the user has the file. In a sandbox such as Flatpak, files
+/// are opened through the document portal, from a path that means nothing to the
+/// user. `None` if the real one is not known.
+pub fn folder(path: &Path) -> Option<PathBuf> {
+    const HOST_PATH: &str = "xattr::document-portal.host-path";
+
+    let host_path = gio::File::for_path(path)
+        .query_info(
+            HOST_PATH,
+            gio::FileQueryInfoFlags::NONE,
+            gio::Cancellable::NONE,
+        )
+        .ok()
+        .and_then(|info| info.attribute_as_string(HOST_PATH))
+        .map(|value| unescape(&value));
+    let path = match &host_path {
+        Some(host_path) => host_path,
+        None if path.starts_with(glib::user_runtime_dir().join("doc")) => return None,
+        None => path,
+    };
+    path.parent().map(Path::to_path_buf)
+}
+
+/// GIO writes the bytes of extended attributes that are not ASCII as `\xc3`.
+fn unescape(value: &str) -> PathBuf {
+    let mut bytes = Vec::new();
+    let mut rest = value;
+    while let Some(start) = rest.find("\\x") {
+        bytes.extend(&rest.as_bytes()[..start]);
+        let code = rest.get(start + 2..start + 4);
+        match code.and_then(|code| u8::from_str_radix(code, 16).ok()) {
+            Some(byte) => {
+                bytes.push(byte);
+                rest = &rest[start + 4..];
+            }
+            None => {
+                bytes.extend(b"\\x");
+                rest = &rest[start + 2..];
+            }
+        }
+    }
+    bytes.extend(rest.as_bytes());
+    OsString::from_vec(bytes).into()
+}
+
 /// The last component of a path, for display.
 pub fn name(path: &Path) -> String {
     path.file_name()
@@ -147,5 +196,19 @@ mod tests {
         assert!(local_pdf(&gio::File::for_path(unnamed)).is_some());
 
         assert!(local_pdf(&gio::File::for_uri("https://example.com/a.pdf")).is_none());
+    }
+
+    #[test]
+    fn finds_the_folder() {
+        let path = Path::new("/tmp/a b/c.pdf");
+        assert_eq!(folder(path).unwrap(), Path::new("/tmp/a b"));
+        let unknown = glib::user_runtime_dir().join("doc/0/c.pdf");
+        assert_eq!(folder(&unknown), None);
+    }
+
+    #[test]
+    fn unescapes_host_paths() {
+        assert_eq!(unescape("/a b/\\xc3\\xb1.pdf"), Path::new("/a b/ñ.pdf"));
+        assert_eq!(unescape("/a\\xzz\\x"), Path::new("/a\\xzz\\x"));
     }
 }

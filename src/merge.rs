@@ -108,10 +108,7 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
                 dialog_title: gettext("Save Merged File"),
                 suggested_name: // Translators: name suggested for the new file, without the extension.
                     gettext("merged") + ".pdf",
-                folder: inputs
-                    .first()
-                    .and_then(|path| path.parent())
-                    .map(Path::to_path_buf),
+                folder: inputs.first().and_then(|path| files::folder(path)),
                 failure_heading: gettext("Could Not Merge the Files"),
             };
             runner.save(job, async move |output: &Path| {
@@ -221,7 +218,7 @@ fn file_list(store: &gio::ListStore) -> gtk::ListBox {
 
 fn file_row(file: &gio::File, list: &gtk::ListBox, store: &gio::ListStore) -> adw::ActionRow {
     let path = file.path().unwrap_or_default();
-    let folder = path.parent().unwrap_or(Path::new(""));
+    let folder = files::folder(&path).unwrap_or_default();
 
     let row = adw::ActionRow::builder()
         .use_markup(false)

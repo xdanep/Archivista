@@ -11,7 +11,7 @@ use gtk::{gdk, glib, graphene, gsk};
 
 use crate::i18n::{gettext, gettext_f, ngettext_f};
 use crate::{
-    backend,
+    backend, files,
     task::{self, Job},
     widgets,
 };
@@ -124,7 +124,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
             let job = Job {
                 dialog_title: gettext("Save Rotated File"),
                 suggested_name: suggested_name(&input),
-                folder: input.parent().map(Path::to_path_buf),
+                folder: files::folder(&input),
                 failure_heading: gettext("Could Not Rotate the File"),
             };
             let (input, turns) = (input.clone(), turns.get());

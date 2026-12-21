@@ -11,7 +11,7 @@ use gtk::glib;
 
 use crate::i18n::{gettext, gettext_noop, ngettext_f};
 use crate::{
-    backend,
+    backend, files,
     ranges::{self, PageRange},
     task::{self, FolderJob, Job, Runner},
     widgets,
@@ -199,7 +199,7 @@ impl Controls {
 
     fn split(&self, input: &Path, mode: Mode, pages: u32, runner: &Runner) {
         let input = input.to_path_buf();
-        let folder = input.parent().map(Path::to_path_buf);
+        let folder = files::folder(&input);
 
         match mode {
             Mode::Range => {
