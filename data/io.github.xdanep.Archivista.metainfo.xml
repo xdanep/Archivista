@@ -42,24 +42,30 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/tools.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/tools.png</image>
       <caption>Choose what to do with a file</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/merge.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/merge.png</image>
       <caption>Merge files in any order</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/split.png</image>
       <caption>Split a document by page ranges</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/adwaita/data/screenshots/rotate.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/rotate.png</image>
       <caption>Rotate with a preview</caption>
     </screenshot>
   </screenshots>
 
   <releases>
+    <release version="0.1.2" date="2026-12-20">
+      <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.1.2</url>
+      <description>
+        <p>Archivista is now also available as a Flatpak, which can only access the files you choose.</p>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-12-19">
       <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.1.1</url>
       <description>

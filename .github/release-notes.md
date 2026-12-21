@@ -1,12 +1,26 @@
 ## What's new
-- **Open With:** you can now open PDF files with Archivista directly from Files, and go straight to the tools. Select several files to merge them.
-- The main menu, which only had one item, is now a button that opens the About dialog.
+- **Flatpak:** Archivista is now also available as a Flatpak. It runs isolated from the rest of the system, and can only access the files you choose.
 
 ## Installing
-1. Download `Archivista-0.1.1-x86_64.AppImage` below.
+Choose one of the two versions. Both require a 64-bit PC (x86_64).
+
+### Flatpak
+For any system with [Flatpak](https://flatpak.org/setup/).
+
+1. Download `Archivista-0.1.2-x86_64.flatpak` below.
+2. Open it with your software center, or run `flatpak install --user Archivista-0.1.2-x86_64.flatpak`.
+
+The first time, it also downloads the GNOME runtime from Flathub if you do not have it. New versions must be installed by hand.
+
+### AppImage
+For Ubuntu 24.04, Debian 13, Fedora 40 or any system of the same age or newer.
+
+1. Download `Archivista-0.1.2-x86_64.AppImage` below.
 2. Allow it to run: in Files, open its Properties and turn on "Executable as Program", or use `chmod +x`.
 3. Open it. To add it to your app menu and to "Open With", and to receive updates, you can use [AppManager](https://github.com/kem-a/AppManager).
 
-It requires a 64-bit PC (x86_64) with Ubuntu 24.04, Debian 13, Fedora 40 or any system of the same age or newer.
+## Source code
+You do not need this to use the app.
 
-`Archivista-0.1.1-sources.tar` contains the source code of the libraries and programs in the AppImage, as their licenses require. You do not need it to use the app.
+- `Archivista-0.1.2-sources.tar` contains the source code of the libraries and programs in the AppImage, as their licenses require.
+- The Flatpak includes [Ghostscript 10.08.1](https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-10.08.1.tar.gz) and [qpdf 12.4.3](https://github.com/qpdf/qpdf/archive/refs/tags/v12.4.3.tar.gz), without changes.

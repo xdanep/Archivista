@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-19 17:13-0600\n"
+"POT-Creation-Date: 2026-12-20 22:33-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -76,10 +76,14 @@ msgid "Rotate with a preview"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:66
-msgid "You can now open PDF files with Archivista from the file manager."
+msgid "Archivista is now also available as a Flatpak, which can only access the files you choose."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:72
+msgid "You can now open PDF files with Archivista from the file manager."
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:78
 msgid "First version of Archivista."
 msgstr ""
 
@@ -105,90 +109,90 @@ msgstr ""
 msgid "The file is damaged or is not a PDF"
 msgstr ""
 
-#: src/compress.rs:22
+#: src/compress.rs:23
 msgid "Smallest"
 msgstr ""
 
-#: src/compress.rs:23
+#: src/compress.rs:24
 msgid "72 dpi images, for screens"
 msgstr ""
 
-#: src/compress.rs:27
+#: src/compress.rs:28
 msgid "Balanced"
 msgstr ""
 
-#: src/compress.rs:28
+#: src/compress.rs:29
 msgid "150 dpi images, for reading and sharing"
 msgstr ""
 
-#: src/compress.rs:32
+#: src/compress.rs:33
 msgid "High"
 msgstr ""
 
-#: src/compress.rs:33
+#: src/compress.rs:34
 msgid "300 dpi images, for printing"
 msgstr ""
 
-#: src/compress.rs:37
+#: src/compress.rs:38
 msgid "Maximum"
 msgstr ""
 
-#: src/compress.rs:38
+#: src/compress.rs:39
 msgid "300 dpi images and original colors, for professional printing"
 msgstr ""
 
-#: src/compress.rs:44
+#: src/compress.rs:45
 msgid "_Compress…"
 msgstr ""
 
-#: src/compress.rs:50
+#: src/compress.rs:51
 msgid "Quality"
 msgstr ""
 
-#: src/compress.rs:58 src/window.rs:30
+#: src/compress.rs:59 src/window.rs:30
 msgid "Compress"
 msgstr ""
 
-#: src/compress.rs:59
+#: src/compress.rs:60
 msgid "Compressing…"
 msgstr ""
 
-#: src/compress.rs:66
+#: src/compress.rs:67
 msgid "Save Compressed File"
 msgstr ""
 
-#: src/compress.rs:69
+#: src/compress.rs:70
 msgid "Could Not Compress the File"
 msgstr ""
 
-#: src/compress.rs:75
+#: src/compress.rs:76
 #, python-brace-format
 msgid "Reduced from {before} to {after}"
 msgstr ""
 
 #. Translators: name suggested for the new file, without the extension.
-#: src/compress.rs:90
+#: src/compress.rs:91
 #, python-brace-format
 msgid "{name}-compressed"
 msgstr ""
 
-#: src/files.rs:14
+#: src/files.rs:18
 msgid "PDF files"
 msgstr ""
 
-#: src/files.rs:20
+#: src/files.rs:24
 msgid "Open Files"
 msgstr ""
 
-#: src/files.rs:80
+#: src/files.rs:84
 msgid "Choose a local folder"
 msgstr ""
 
-#: src/files.rs:88
+#: src/files.rs:92
 msgid "Could not open the file chooser"
 msgstr ""
 
-#: src/files.rs:97
+#: src/files.rs:101
 msgid "Only local PDF files can be opened"
 msgstr ""
 
@@ -236,30 +240,30 @@ msgstr ""
 msgid "merged"
 msgstr ""
 
-#: src/merge.rs:115
+#: src/merge.rs:112
 msgid "Could Not Merge the Files"
 msgstr ""
 
-#: src/merge.rs:120
+#: src/merge.rs:117
 #, python-brace-format
 msgid "Created a PDF with {count} page"
 msgid_plural "Created a PDF with {count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/merge.rs:240
+#: src/merge.rs:237
 msgid "Move _Up"
 msgstr ""
 
-#: src/merge.rs:241
+#: src/merge.rs:238
 msgid "Move _Down"
 msgstr ""
 
-#: src/merge.rs:244
+#: src/merge.rs:241
 msgid "Move"
 msgstr ""
 
-#: src/merge.rs:253
+#: src/merge.rs:250
 msgid "Remove"
 msgstr ""
 

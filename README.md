@@ -18,10 +18,16 @@ is complete.
 
 ## Installing
 
-Download the AppImage from the
-[latest release](https://github.com/xdanep/Archivista/releases/latest), allow it
-to run and open it. It includes everything the app needs, and works on Ubuntu
-24.04, Debian 13, Fedora 40 and systems of the same age or newer (x86_64).
+The [latest release](https://github.com/xdanep/Archivista/releases/latest) has
+two versions, both for x86_64:
+
+- **Flatpak:** works on any system with [Flatpak](https://flatpak.org/setup/), and
+  can only access the files you choose. Install it with your software center, or
+  with `flatpak install --user FILE.flatpak`. New versions must be installed by
+  hand.
+- **AppImage:** allow it to run and open it. It includes everything the app needs,
+  and works on Ubuntu 24.04, Debian 13, Fedora 40 and systems of the same age or
+  newer.
 
 ## Building
 
