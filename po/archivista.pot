@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-21 19:03-0600\n"
+"POT-Creation-Date: 2026-12-21 19:54-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -44,7 +44,7 @@ msgid "Archivista takes care of the everyday paperwork with PDF files."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:16
-msgid "Compress files with four levels of quality"
+msgid "Compress several files at once, with four levels of quality"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:17
@@ -60,7 +60,7 @@ msgid "Rotate documents with a preview of the result"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:46
-msgid "Choose what to do with a file"
+msgid "Compress several files at once"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:50
@@ -76,14 +76,18 @@ msgid "Rotate with a preview"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:66
-msgid "Archivista is now also available as a Flatpak."
+msgid "The tools are now tabs, and you can add more files at any time. Several files can be compressed at once."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:72
-msgid "You can now open PDF files with Archivista from the file manager."
+msgid "Archivista is now also available as a Flatpak."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:78
+msgid "You can now open PDF files with Archivista from the file manager."
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:84
 msgid "First version of Archivista."
 msgstr ""
 
@@ -501,19 +505,19 @@ msgstr[1] ""
 msgid "_Replace"
 msgstr ""
 
-#: src/task.rs:312
+#: src/task.rs:318
 msgid "Large files can take several minutes"
 msgstr ""
 
-#: src/task.rs:320
+#: src/task.rs:326
 msgid "Show in Files"
 msgstr ""
 
-#: src/task.rs:339
+#: src/task.rs:345
 msgid "File Not Compressed"
 msgstr ""
 
-#: src/task.rs:343
+#: src/task.rs:349
 msgid "_Close"
 msgstr ""
 

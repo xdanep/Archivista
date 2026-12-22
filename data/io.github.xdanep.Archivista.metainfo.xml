@@ -13,7 +13,7 @@
   <description>
     <p>Archivista takes care of the everyday paperwork with PDF files.</p>
     <ul>
-      <li>Compress files with four levels of quality</li>
+      <li>Compress several files at once, with four levels of quality</li>
       <li>Split a document by page ranges, or into single pages</li>
       <li>Merge several files in the order you choose</li>
       <li>Rotate documents with a preview of the result</li>
@@ -42,24 +42,30 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/tools.png</image>
-      <caption>Choose what to do with a file</caption>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/compress.png</image>
+      <caption>Compress several files at once</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/merge.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/merge.png</image>
       <caption>Merge files in any order</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/split.png</image>
       <caption>Split a document by page ranges</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.1.2/data/screenshots/rotate.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/rotate.png</image>
       <caption>Rotate with a preview</caption>
     </screenshot>
   </screenshots>
 
   <releases>
+    <release version="0.2.0" date="2026-12-21">
+      <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.2.0</url>
+      <description>
+        <p>The tools are now tabs, and you can add more files at any time. Several files can be compressed at once.</p>
+      </description>
+    </release>
     <release version="0.1.2" date="2026-12-20">
       <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.1.2</url>
       <description>

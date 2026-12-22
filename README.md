@@ -2,13 +2,13 @@
   <img src="data/icons/scalable/apps/io.github.xdanep.Archivista.svg" width="128" alt="">
   <h1>Archivista</h1>
   <p>Compress, split, merge and rotate PDF files</p>
-  <img src="data/screenshots/tools.png" width="700" alt="The list of tools for a PDF file">
+  <img src="data/screenshots/compress.png" width="700" alt="Three PDF files ready to be compressed">
 </div>
 
 Archivista is a GNOME app for everyday work with PDF files. Everything happens
 on your computer: files are never uploaded.
 
-- **Compress** files with four levels of quality.
+- **Compress** several files at once, with four levels of quality.
 - **Split** a document by page ranges, or into single pages.
 - **Merge** several files in the order you choose.
 - **Rotate** a document with a preview of the result.
