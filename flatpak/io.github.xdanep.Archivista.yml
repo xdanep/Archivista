@@ -66,6 +66,6 @@ modules:
     sources:
       - type: git
         url: https://github.com/xdanep/Archivista.git
-        tag: v0.1.2
-        commit: cb64f9125ffd419ff729d828221ca57b3a5a7e36
+        tag: v0.2.0
+        commit: 9407bc9b5b634b30cca79e4ca55b95e396c6c127
       - cargo-sources.json
