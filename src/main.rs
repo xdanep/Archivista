@@ -11,6 +11,7 @@ mod split;
 mod task;
 mod widgets;
 mod window;
+mod workspace;
 
 use adw::prelude::*;
 use gtk::{gio, glib};

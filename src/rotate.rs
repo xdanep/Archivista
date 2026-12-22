@@ -12,14 +12,15 @@ use gtk::{gdk, glib, graphene, gsk};
 use crate::i18n::{gettext, gettext_f, ngettext_f};
 use crate::{
     backend, files,
-    task::{self, Job},
-    widgets,
+    task::{self, Job, Tasks},
+    widgets, workspace,
 };
 
 /// Longest side of the preview, in pixels.
 const PREVIEW_SIZE: f32 = 280.0;
 
-pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
+pub fn view(selection: &gtk::SingleSelection, tasks: &Tasks) -> gtk::Widget {
+    let input = Rc::new(RefCell::new(None::<PathBuf>));
     // Clockwise quarter turns, from 0 to 3.
     let turns = Rc::new(Cell::new(0_u8));
     let texture = Rc::new(RefCell::new(None::<gdk::Texture>));
@@ -66,7 +67,6 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
     content.append(&controls);
     let group = adw::PreferencesGroup::builder()
         .title(gettext("First Page"))
-        .description(gettext("Reading the document…"))
         .build();
     group.add(&content);
 
@@ -75,6 +75,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
     button_group.add(&button);
 
     let options = adw::PreferencesPage::new();
+    options.add(&workspace::file_group(selection));
     options.add(&group);
     options.add(&button_group);
 
@@ -93,9 +94,11 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
             let turns = turns.get();
             angle.set_label(&describe(turns));
             button.set_sensitive(turns != 0);
-            if let Some(texture) = &*texture.borrow() {
-                picture.set_paintable(turned(texture, turns).as_ref());
-            }
+            let paintable = texture
+                .borrow()
+                .as_ref()
+                .and_then(|texture| turned(texture, turns));
+            picture.set_paintable(paintable.as_ref());
         }
     ));
     refresh();
@@ -113,7 +116,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         ));
     }
 
-    let (page, runner) = task::page(&gettext("Rotate"), &gettext("Rotating…"), &options, toasts);
+    let (view, runner) = task::view(&gettext("Rotating…"), &options, tasks);
 
     button.connect_clicked(glib::clone!(
         #[strong]
@@ -121,13 +124,16 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         #[strong]
         turns,
         move |_| {
+            let Some(input) = input.borrow().clone() else {
+                return;
+            };
             let job = Job {
                 dialog_title: gettext("Save Rotated File"),
                 suggested_name: suggested_name(&input),
                 folder: files::folder(&input),
                 failure_heading: gettext("Could Not Rotate the File"),
             };
-            let (input, turns) = (input.clone(), turns.get());
+            let turns = turns.get();
             runner.save(job, async move |output: &Path| {
                 let count = backend::rotate(&input, turns, output).await?;
                 Ok(ngettext_f(
@@ -140,59 +146,99 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         }
     ));
 
-    let loading = glib::spawn_future_local(glib::clone!(
-        #[weak]
-        group,
-        #[weak]
-        controls,
-        #[weak]
-        preview,
-        async move {
-            match backend::page_count(&input).await {
-                Ok(count) => {
-                    group.set_description(Some(&ngettext_f(
-                        "{count} page will be rotated",
-                        "All {count} pages will be rotated",
-                        count,
-                        &[],
-                    )));
-                    controls.set_sensitive(true);
+    // Reads each file that is chosen, starting again from no rotation.
+    let loading = Rc::new(Cell::new(None::<glib::JoinHandle<()>>));
+    workspace::watch_file(
+        selection,
+        glib::clone!(
+            #[weak]
+            group,
+            #[weak]
+            controls,
+            #[weak]
+            preview,
+            #[strong]
+            loading,
+            move |path| {
+                if let Some(previous) = loading.take() {
+                    previous.abort();
                 }
-                Err(error) => {
-                    group.set_description(Some(&glib::markup_escape_text(&error.to_string())));
+                input.replace(path.clone());
+                turns.set(0);
+                texture.replace(None);
+                refresh();
+                controls.set_sensitive(false);
+                let Some(path) = path else {
+                    group.set_description(None);
                     preview.set_visible_child_name("unavailable");
                     return;
-                }
+                };
+                group.set_description(Some(&gettext("Reading the document…")));
+                preview.set_visible_child_name("loading");
+                loading.set(Some(glib::spawn_future_local(load(
+                    path,
+                    group,
+                    controls,
+                    preview,
+                    texture.clone(),
+                    refresh.clone(),
+                ))));
             }
-
-            // The file can be rotated even if the preview fails.
-            let image = match backend::preview(&input).await {
-                Ok(image) => gdk::Texture::from_bytes(&glib::Bytes::from_owned(image))
-                    .inspect_err(|error| eprintln!("Could not load the preview: {error}"))
-                    .ok(),
-                Err(error) => {
-                    eprintln!("Could not create the preview: {error}");
-                    None
-                }
-            };
-            let name = if image.is_some() {
-                "picture"
-            } else {
-                "unavailable"
-            };
-            texture.replace(image);
-            refresh();
-            preview.set_visible_child_name(name);
-        }
-    ));
-    let loading = Cell::new(Some(loading));
-    preview.connect_unrealize(move |_| {
+        ),
+    );
+    view.connect_unrealize(move |_| {
         if let Some(loading) = loading.take() {
             loading.abort();
         }
     });
 
-    page
+    view.upcast()
+}
+
+/// Reads the number of pages and the preview of the first one.
+async fn load(
+    input: PathBuf,
+    group: adw::PreferencesGroup,
+    controls: gtk::Box,
+    preview: gtk::Stack,
+    texture: Rc<RefCell<Option<gdk::Texture>>>,
+    refresh: Rc<impl Fn()>,
+) {
+    match backend::page_count(&input).await {
+        Ok(count) => {
+            group.set_description(Some(&ngettext_f(
+                "{count} page will be rotated",
+                "All {count} pages will be rotated",
+                count,
+                &[],
+            )));
+            controls.set_sensitive(true);
+        }
+        Err(error) => {
+            group.set_description(Some(&glib::markup_escape_text(&error.to_string())));
+            preview.set_visible_child_name("unavailable");
+            return;
+        }
+    }
+
+    // The file can be rotated even if the preview fails.
+    let image = match backend::preview(&input).await {
+        Ok(image) => gdk::Texture::from_bytes(&glib::Bytes::from_owned(image))
+            .inspect_err(|error| eprintln!("Could not load the preview: {error}"))
+            .ok(),
+        Err(error) => {
+            eprintln!("Could not create the preview: {error}");
+            None
+        }
+    };
+    let name = if image.is_some() {
+        "picture"
+    } else {
+        "unavailable"
+    };
+    texture.replace(image);
+    refresh();
+    preview.set_visible_child_name(name);
 }
 
 fn turn_button(icon: &str, tooltip: &str) -> gtk::Button {

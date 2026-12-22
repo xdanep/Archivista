@@ -39,6 +39,12 @@ pub enum Error {
         name: String,
         error: Box<Error>,
     },
+    /// Errors in some of several files that were processed one by one, with
+    /// what was done with the rest.
+    Several {
+        summary: String,
+        errors: Vec<Error>,
+    },
     Io(io::Error),
 }
 
@@ -61,6 +67,13 @@ impl fmt::Display for Error {
             )),
             Self::Failed { details, .. } => write!(f, "{details}"),
             Self::InFile { name, error } => write!(f, "{name}: {error}"),
+            Self::Several { summary, errors } => {
+                if !summary.is_empty() {
+                    write!(f, "{summary}\n\n")?;
+                }
+                let errors: Vec<String> = errors.iter().map(Error::to_string).collect();
+                f.write_str(&errors.join("\n"))
+            }
             Self::Io(error) => write!(f, "{error}"),
         }
     }

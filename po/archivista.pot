@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-20 22:33-0600\n"
+"POT-Creation-Date: 2026-12-21 19:03-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -87,25 +87,25 @@ msgstr ""
 msgid "First version of Archivista."
 msgstr ""
 
-#: src/backend.rs:49
+#: src/backend.rs:55
 #, python-brace-format
 msgid "“{program}” is not installed"
 msgstr ""
 
-#: src/backend.rs:53
+#: src/backend.rs:59
 msgid "The file is protected with a password"
 msgstr ""
 
-#: src/backend.rs:56
+#: src/backend.rs:62
 msgid "The result would not be smaller than the original, so it was not saved. Try a lower quality."
 msgstr ""
 
-#: src/backend.rs:59
+#: src/backend.rs:65
 #, python-brace-format
 msgid "{program} could not process the file"
 msgstr ""
 
-#: src/backend.rs:323
+#: src/backend.rs:336
 msgid "The file is damaged or is not a PDF"
 msgstr ""
 
@@ -141,37 +141,73 @@ msgstr ""
 msgid "300 dpi images and original colors, for professional printing"
 msgstr ""
 
-#: src/compress.rs:45
+#: src/compress.rs:67 src/merge.rs:20
+msgid "Files"
+msgstr ""
+
+#: src/compress.rs:71
 msgid "_Compress…"
 msgstr ""
 
-#: src/compress.rs:51
+#: src/compress.rs:78
 msgid "Quality"
 msgstr ""
 
-#: src/compress.rs:59 src/window.rs:30
-msgid "Compress"
-msgstr ""
+#: src/compress.rs:94
+#, python-brace-format
+msgid "{count} file will be compressed"
+msgid_plural "{count} files will be compressed"
+msgstr[0] ""
+msgstr[1] ""
 
-#: src/compress.rs:60
+#: src/compress.rs:104
 msgid "Compressing…"
 msgstr ""
 
-#: src/compress.rs:67
+#: src/compress.rs:124
 msgid "Save Compressed File"
 msgstr ""
 
-#: src/compress.rs:70
+#: src/compress.rs:127
 msgid "Could Not Compress the File"
 msgstr ""
 
-#: src/compress.rs:76
+#: src/compress.rs:132
 #, python-brace-format
 msgid "Reduced from {before} to {after}"
 msgstr ""
 
+#: src/compress.rs:146 src/split.rs:297
+msgid "Choose Where to Save the Files"
+msgstr ""
+
+#: src/compress.rs:149
+msgid "Could Not Compress All the Files"
+msgstr ""
+
+#: src/compress.rs:159
+#, python-brace-format
+msgid "{done} of {count} file compressed"
+msgid_plural "{done} of {count} files compressed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/compress.rs:208
+#, python-brace-format
+msgid "Compressed {count} file, from {before} to {after}."
+msgid_plural "Compressed {count} files, from {before} to {after}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/compress.rs:219
+#, python-brace-format
+msgid "{count} file could not be made smaller."
+msgid_plural "{count} files could not be made smaller."
+msgstr[0] ""
+msgstr[1] ""
+
 #. Translators: name suggested for the new file, without the extension.
-#: src/compress.rs:91
+#: src/compress.rs:258
 #, python-brace-format
 msgid "{name}-compressed"
 msgstr ""
@@ -203,68 +239,52 @@ msgid_plural "{count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/merge.rs:25
-msgid "_Add Files…"
-msgstr ""
-
-#: src/merge.rs:33
-msgid "Files"
-msgstr ""
-
-#: src/merge.rs:38
+#: src/merge.rs:24
 msgid "_Merge…"
 msgstr ""
 
-#: src/merge.rs:58
+#: src/merge.rs:44
 msgid "They are joined in this order. Drag to rearrange them."
 msgstr ""
 
-#: src/merge.rs:60
+#: src/merge.rs:46
 msgid "Add at least two files to merge them"
 msgstr ""
 
-#: src/merge.rs:100 src/window.rs:44
-msgid "Merge"
-msgstr ""
-
-#: src/merge.rs:100
+#: src/merge.rs:53
 msgid "Merging…"
 msgstr ""
 
-#: src/merge.rs:108
+#: src/merge.rs:61
 msgid "Save Merged File"
 msgstr ""
 
 #. Translators: name suggested for the new file, without the extension.
-#: src/merge.rs:110
+#: src/merge.rs:63
 msgid "merged"
 msgstr ""
 
-#: src/merge.rs:112
+#: src/merge.rs:65
 msgid "Could Not Merge the Files"
 msgstr ""
 
-#: src/merge.rs:117
+#: src/merge.rs:70
 #, python-brace-format
 msgid "Created a PDF with {count} page"
 msgid_plural "Created a PDF with {count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/merge.rs:237
+#: src/merge.rs:183
 msgid "Move _Up"
 msgstr ""
 
-#: src/merge.rs:238
+#: src/merge.rs:184
 msgid "Move _Down"
 msgstr ""
 
-#: src/merge.rs:241
+#: src/merge.rs:187
 msgid "Move"
-msgstr ""
-
-#: src/merge.rs:250
-msgid "Remove"
 msgstr ""
 
 #: src/ranges.rs:43
@@ -289,82 +309,78 @@ msgid_plural "“{range}” is outside the document, which has {count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/rotate.rs:28
+#: src/rotate.rs:29
 msgid "Preview of the first page"
 msgstr ""
 
-#: src/rotate.rs:40
+#: src/rotate.rs:41
 msgid "Preview not available"
 msgstr ""
 
-#: src/rotate.rs:52
+#: src/rotate.rs:53
 msgid "Rotate Left"
 msgstr ""
 
-#: src/rotate.rs:53
+#: src/rotate.rs:54
 msgid "Rotate Right"
 msgstr ""
 
-#: src/rotate.rs:68
+#: src/rotate.rs:69
 msgid "First Page"
-msgstr ""
-
-#: src/rotate.rs:69 src/split.rs:92
-msgid "Reading the document…"
 msgstr ""
 
 #: src/rotate.rs:73
 msgid "_Rotate…"
 msgstr ""
 
-#: src/rotate.rs:116 src/window.rs:51
-msgid "Rotate"
-msgstr ""
-
-#: src/rotate.rs:116
+#: src/rotate.rs:119
 msgid "Rotating…"
 msgstr ""
 
-#: src/rotate.rs:125
+#: src/rotate.rs:131
 msgid "Save Rotated File"
 msgstr ""
 
-#: src/rotate.rs:128
+#: src/rotate.rs:134
 msgid "Could Not Rotate the File"
 msgstr ""
 
-#: src/rotate.rs:134
+#: src/rotate.rs:140
 #, python-brace-format
 msgid "Rotated {count} page"
 msgid_plural "Rotated {count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/rotate.rs:154
+#: src/rotate.rs:176 src/split.rs:160
+msgid "Reading the document…"
+msgstr ""
+
+#: src/rotate.rs:210
 #, python-brace-format
 msgid "{count} page will be rotated"
 msgid_plural "All {count} pages will be rotated"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/rotate.rs:208
+#: src/rotate.rs:254
 msgid "Not rotated"
 msgstr ""
 
-#: src/rotate.rs:209
+#: src/rotate.rs:255
 msgid "90° to the right"
 msgstr ""
 
-#: src/rotate.rs:210
+#: src/rotate.rs:256
 msgid "180°"
 msgstr ""
 
-#: src/rotate.rs:211
+#: src/rotate.rs:257
 msgid "90° to the left"
 msgstr ""
 
 #. Translators: name suggested for the new file, without the extension.
-#: src/rotate.rs:243
+#: src/rotate.rs:289
 #, python-brace-format
 msgid "{name}-rotated"
 msgstr ""
@@ -393,179 +409,169 @@ msgstr ""
 msgid "Create a PDF for each page"
 msgstr ""
 
-#: src/split.rs:66
+#: src/split.rs:67
 msgid "Ranges"
 msgstr ""
 
-#: src/split.rs:67
+#: src/split.rs:68
 msgid "_Split…"
 msgstr ""
 
-#: src/split.rs:69
+#: src/split.rs:70
 msgid "From Page"
 msgstr ""
 
-#: src/split.rs:70
+#: src/split.rs:71
 msgid "To Page"
 msgstr ""
 
-#: src/split.rs:91
+#: src/split.rs:92
 msgid "Pages to Extract"
 msgstr ""
 
-#: src/split.rs:119 src/window.rs:37
-msgid "Split"
-msgstr ""
-
-#: src/split.rs:119
+#: src/split.rs:120
 msgid "Splitting…"
 msgstr ""
 
-#: src/split.rs:143
+#: src/split.rs:175
 #, python-brace-format
 msgid "The document has {count} page"
 msgid_plural "The document has {count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/split.rs:178
+#: src/split.rs:221
 msgid "For example: 1-7, 9-10, 23-40"
 msgstr ""
 
-#: src/split.rs:180
+#: src/split.rs:223
 #, python-brace-format
 msgid "{count} PDF will be created"
 msgid_plural "{count} PDFs will be created"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/split.rs:214
+#: src/split.rs:257
 msgid "Save Extracted Pages"
 msgstr ""
 
-#: src/split.rs:217 src/split.rs:257
+#: src/split.rs:260 src/split.rs:300
 msgid "Could Not Split the File"
 msgstr ""
 
-#: src/split.rs:222
+#: src/split.rs:265
 #, python-brace-format
 msgid "Extracted {count} page"
 msgid_plural "Extracted {count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/split.rs:254
-msgid "Choose Where to Save the Files"
-msgstr ""
-
-#: src/split.rs:263
+#: src/split.rs:306
 #, python-brace-format
 msgid "Created {count} PDF"
 msgid_plural "Created {count} PDFs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/task.rs:61 src/task.rs:218
+#: src/task.rs:96 src/task.rs:284
 msgid "_Cancel"
 msgstr ""
 
-#: src/task.rs:199
+#: src/task.rs:265
 msgid "Replace File?"
 msgstr ""
 
-#: src/task.rs:201
+#: src/task.rs:267
 #, python-brace-format
 msgid "“{name}” already exists in that folder. Its contents will be lost."
 msgstr ""
 
-#: src/task.rs:206
+#: src/task.rs:272
 msgid "Replace Files?"
 msgstr ""
 
-#: src/task.rs:208
+#: src/task.rs:274
 #, python-brace-format
 msgid "“{name}” and {count} more file already exist in that folder. Their contents will be lost."
 msgid_plural "“{name}” and {count} more files already exist in that folder. Their contents will be lost."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/task.rs:219
+#: src/task.rs:285
 msgid "_Replace"
 msgstr ""
 
-#: src/task.rs:240
+#: src/task.rs:312
 msgid "Large files can take several minutes"
 msgstr ""
 
-#: src/task.rs:248
+#: src/task.rs:320
 msgid "Show in Files"
 msgstr ""
 
-#: src/task.rs:267
+#: src/task.rs:339
 msgid "File Not Compressed"
 msgstr ""
 
-#: src/task.rs:271
+#: src/task.rs:343
 msgid "_Close"
 msgstr ""
 
-#: src/window.rs:31
-msgid "Reduce the size of a PDF file"
+#: src/window.rs:128
+#, python-brace-format
+msgid "_About {app}"
 msgstr ""
 
-#: src/window.rs:38
-msgid "Extract pages or divide a PDF into several"
+#: src/window.rs:133
+msgid "Main Menu"
 msgstr ""
 
-#: src/window.rs:45
-msgid "Join several PDF files into one"
-msgstr ""
-
-#: src/window.rs:52
-msgid "Turn the pages of a PDF file"
-msgstr ""
-
-#: src/window.rs:136
-msgid "Wait for the current task to finish"
-msgstr ""
-
-#: src/window.rs:150
+#: src/window.rs:141
 msgid "_Open Files…"
 msgstr ""
 
-#: src/window.rs:160
+#: src/window.rs:151
 msgid "Drag and drop PDF files here"
 msgstr ""
 
-#: src/window.rs:166
+#: src/window.rs:157
 #, python-brace-format
 msgid "About {app}"
 msgstr ""
 
-#: src/window.rs:194
-#, python-brace-format
-msgid "{count} file"
-msgid_plural "{count} files"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/window.rs:206
-msgid "What do you want to do?"
-msgstr ""
-
-#: src/window.rs:216
-msgid "Only available for a single file"
-msgstr ""
-
-#: src/window.rs:247
-msgid "Tools"
-msgstr ""
-
 #. Translators: write your name here, and optionally your website or email.
-#: src/window.rs:274
+#: src/window.rs:193
 msgid "translator-credits"
 msgstr ""
 
-#: src/window.rs:279
+#: src/window.rs:198
 msgid "Based on"
+msgstr ""
+
+#: src/workspace.rs:45
+msgid "Compress"
+msgstr ""
+
+#: src/workspace.rs:51
+msgid "Split"
+msgstr ""
+
+#: src/workspace.rs:57
+msgid "Merge"
+msgstr ""
+
+#: src/workspace.rs:63
+msgid "Rotate"
+msgstr ""
+
+#: src/workspace.rs:78
+msgid "Add Files"
+msgstr ""
+
+#: src/workspace.rs:236
+msgid "File"
+msgstr ""
+
+#: src/workspace.rs:271
+msgid "Remove"
 msgstr ""

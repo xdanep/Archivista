@@ -1,59 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::{path::PathBuf, rc::Rc};
+use std::{cell::RefCell, rc::Rc};
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use crate::i18n::{gettext, gettext_f, gettext_noop, ngettext_f};
-use crate::{APP_ID, APP_NAME, compress, files, merge, rotate, split};
+use crate::i18n::{gettext, gettext_f};
+use crate::{APP_ID, APP_NAME, files, workspace::Workspace};
 
-enum ToolKind {
-    Compress,
-    Split,
-    Merge,
-    Rotate,
-}
-
-struct Tool {
-    kind: ToolKind,
-    title: &'static str,
-    description: &'static str,
-    icon: &'static str,
-    /// Whether the tool can work on several files at once.
-    multiple: bool,
-}
-
-const TOOLS: [Tool; 4] = [
-    Tool {
-        kind: ToolKind::Compress,
-        title: gettext_noop("Compress"),
-        description: gettext_noop("Reduce the size of a PDF file"),
-        icon: "package-x-generic-symbolic",
-        multiple: false,
-    },
-    Tool {
-        kind: ToolKind::Split,
-        title: gettext_noop("Split"),
-        description: gettext_noop("Extract pages or divide a PDF into several"),
-        icon: "edit-cut-symbolic",
-        multiple: false,
-    },
-    Tool {
-        kind: ToolKind::Merge,
-        title: gettext_noop("Merge"),
-        description: gettext_noop("Join several PDF files into one"),
-        icon: "list-add-symbolic",
-        multiple: true,
-    },
-    Tool {
-        kind: ToolKind::Rotate,
-        title: gettext_noop("Rotate"),
-        description: gettext_noop("Turn the pages of a PDF file"),
-        icon: "object-rotate-right-symbolic",
-        multiple: false,
-    },
-];
+/// The workspace that was shown last, which may have been closed since.
+type Current = Rc<RefCell<Option<Workspace>>>;
 
 pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
     let navigation = adw::NavigationView::new();
@@ -72,77 +28,112 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
         .content(&toasts)
         .build();
 
+    let current = Current::default();
+    let add = Rc::new(glib::clone!(
+        #[weak]
+        navigation,
+        #[weak]
+        toasts,
+        move |chosen: &[gio::File]| add_files(&navigation, &toasts, &current, chosen)
+    ));
+
     let open = gio::ActionEntry::builder("open")
         .activate(glib::clone!(
             #[weak]
-            navigation,
-            #[weak]
             toasts,
+            #[strong]
+            add,
             move |window: &adw::ApplicationWindow, _, _| {
                 let window = window.clone();
+                let add = add.clone();
                 glib::spawn_future_local(async move {
                     let chosen = files::open(Some(window.upcast_ref()), &toasts).await;
-                    show_tools(&navigation, &toasts, &chosen);
+                    add(&chosen);
                 });
+            }
+        ))
+        .build();
+    // Used by `open`, with the URIs of the files.
+    let add_uris = gio::ActionEntry::builder("add-uris")
+        .parameter_type(Some(&Vec::<String>::static_variant_type()))
+        .activate(glib::clone!(
+            #[strong]
+            add,
+            move |_: &adw::ApplicationWindow, _, uris| {
+                let uris: Vec<String> = uris.and_then(|uris| uris.get()).unwrap_or_default();
+                let chosen: Vec<gio::File> =
+                    uris.iter().map(|uri| gio::File::for_uri(uri)).collect();
+                add(&chosen);
             }
         ))
         .build();
     let about = gio::ActionEntry::builder("about")
         .activate(|window: &adw::ApplicationWindow, _, _| about_dialog().present(Some(window)))
         .build();
-    window.add_action_entries([open, about]);
+    window.add_action_entries([open, add_uris, about]);
 
     let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
-    drop.connect_drop(glib::clone!(
-        #[weak]
-        navigation,
-        #[weak]
-        toasts,
-        #[upgrade_or]
-        false,
-        move |_, value, _, _| match value.get::<gdk::FileList>() {
-            Ok(list) => {
-                show_tools(&navigation, &toasts, &list.files());
-                true
-            }
-            Err(_) => false,
+    drop.connect_drop(move |_, value, _, _| match value.get::<gdk::FileList>() {
+        Ok(list) => {
+            add(&list.files());
+            true
         }
-    ));
+        Err(_) => false,
+    });
     toasts.add_controller(drop);
 
     window
 }
 
-/// Shows the tools for files that come from outside, such as the file manager.
+/// Adds files that come from outside, such as the file manager.
 pub fn open(window: &adw::ApplicationWindow, files: &[gio::File]) {
-    let toasts = window.content().and_downcast::<adw::ToastOverlay>();
-    let navigation = toasts
-        .as_ref()
-        .and_then(|toasts| toasts.child())
-        .and_downcast::<adw::NavigationView>();
-    if let (Some(navigation), Some(toasts)) = (navigation, toasts) {
-        show_tools(&navigation, &toasts, files);
+    let uris: Vec<String> = files.iter().map(|file| file.uri().into()).collect();
+    if let Err(error) = WidgetExt::activate_action(window, "win.add-uris", Some(&uris.to_variant()))
+    {
+        eprintln!("Could not open the files: {error}");
     }
 }
 
-/// Shows the tools for the given files, replacing any previous selection.
-fn show_tools(navigation: &adw::NavigationView, toasts: &adw::ToastOverlay, files: &[gio::File]) {
-    // A page that cannot be left has a running task.
-    if navigation
-        .visible_page()
-        .is_some_and(|page| !page.can_pop())
-    {
-        toasts.add_toast(adw::Toast::new(&gettext(
-            "Wait for the current task to finish",
-        )));
+/// Adds the files to the open workspace, or opens one with them.
+fn add_files(
+    navigation: &adw::NavigationView,
+    toasts: &adw::ToastOverlay,
+    current: &Current,
+    chosen: &[gio::File],
+) {
+    let paths = files::local_pdfs(chosen, toasts);
+    if paths.is_empty() {
         return;
     }
 
-    let paths = files::local_pdfs(files, toasts);
-    if !paths.is_empty() {
-        navigation.pop_to_tag("welcome");
-        navigation.push(&tools_page(navigation, toasts, paths));
+    let open = current
+        .borrow()
+        .clone()
+        .filter(|workspace| workspace.is_open_in(navigation));
+    match open {
+        Some(workspace) => workspace.add(&paths),
+        None => {
+            let workspace = Workspace::new(toasts, &paths);
+            navigation.pop_to_tag("welcome");
+            navigation.push(&workspace.page);
+            current.replace(Some(workspace));
+        }
     }
+}
+
+/// The primary menu of the pages after the welcome one.
+pub fn main_menu() -> gtk::MenuButton {
+    let menu = gio::Menu::new();
+    menu.append(
+        Some(&gettext_f("_About {app}", &[("app", APP_NAME)])),
+        Some("win.about"),
+    );
+    gtk::MenuButton::builder()
+        .icon_name("open-menu-symbolic")
+        .tooltip_text(gettext("Main Menu"))
+        .menu_model(&menu)
+        .primary(true)
+        .build()
 }
 
 fn welcome_page() -> adw::NavigationPage {
@@ -175,79 +166,7 @@ fn welcome_page() -> adw::NavigationPage {
     page
 }
 
-fn tools_page(
-    navigation: &adw::NavigationView,
-    toasts: &adw::ToastOverlay,
-    paths: Vec<PathBuf>,
-) -> adw::NavigationPage {
-    let names: Vec<String> = paths.iter().map(|path| files::name(path)).collect();
-
-    // File names are plain text, not markup.
-    let selection = adw::ActionRow::builder()
-        .use_markup(false)
-        .subtitle_lines(3)
-        .build();
-    if let [name] = names.as_slice() {
-        selection.set_title(name);
-    } else {
-        selection.set_title(&ngettext_f(
-            "{count} file",
-            "{count} files",
-            names.len() as u32,
-            &[],
-        ));
-        selection.set_subtitle(&names.join(", "));
-    }
-    selection.add_prefix(&gtk::Image::from_icon_name("x-office-document-symbolic"));
-    let selection_group = adw::PreferencesGroup::new();
-    selection_group.add(&selection);
-
-    let tools_group = adw::PreferencesGroup::builder()
-        .title(gettext("What do you want to do?"))
-        .build();
-    let paths: Rc<[PathBuf]> = paths.into();
-    for tool in &TOOLS {
-        let available = paths.len() == 1 || tool.multiple;
-        let row = adw::ActionRow::builder()
-            .title(gettext(tool.title))
-            .subtitle(if available {
-                gettext(tool.description)
-            } else {
-                gettext("Only available for a single file")
-            })
-            .activatable(true)
-            .sensitive(available)
-            .build();
-        row.add_prefix(&gtk::Image::from_icon_name(tool.icon));
-        row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-        row.connect_activated(glib::clone!(
-            #[weak]
-            navigation,
-            #[weak]
-            toasts,
-            #[strong]
-            paths,
-            move |_| {
-                let page = match tool.kind {
-                    ToolKind::Compress => compress::page(paths[0].clone(), &toasts),
-                    ToolKind::Merge => merge::page(&paths, &toasts),
-                    ToolKind::Split => split::page(paths[0].clone(), &toasts),
-                    ToolKind::Rotate => rotate::page(paths[0].clone(), &toasts),
-                };
-                navigation.push(&page);
-            }
-        ));
-        tools_group.add(&row);
-    }
-
-    let content = adw::PreferencesPage::new();
-    content.add(&selection_group);
-    content.add(&tools_group);
-
-    page(&gettext("Tools"), &adw::HeaderBar::new(), &content)
-}
-
-pub fn page(
+fn page(
     title: &str,
     header: &adw::HeaderBar,
     content: &impl IsA<gtk::Widget>,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     path::{Path, PathBuf},
     rc::Rc,
 };
@@ -13,8 +13,8 @@ use crate::i18n::{gettext, gettext_noop, ngettext_f};
 use crate::{
     backend, files,
     ranges::{self, PageRange},
-    task::{self, FolderJob, Job, Runner},
-    widgets,
+    task::{self, FolderJob, Job, Runner, Tasks},
+    widgets, workspace,
 };
 
 #[derive(Clone, Copy, PartialEq)]
@@ -53,7 +53,8 @@ pub struct Controls {
     button: gtk::Button,
 }
 
-pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
+pub fn view(selection: &gtk::SingleSelection, tasks: &Tasks) -> gtk::Widget {
+    let input = Rc::new(RefCell::new(None::<PathBuf>));
     let mode = Rc::new(Cell::new(Mode::Range));
     // Zero until it is known.
     let pages = Rc::new(Cell::new(0));
@@ -89,11 +90,11 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         move || refresh()
     );
     let mode_group = widgets::radio_group(&gettext("Pages to Extract"), &MODES, &mode, on_change);
-    mode_group.set_description(Some(&gettext("Reading the document…")));
     let button_group = adw::PreferencesGroup::new();
     button_group.add(&controls.button);
 
     let options = adw::PreferencesPage::new();
+    options.add(&workspace::file_group(selection));
     options.add(&mode_group);
     options.add(&controls.range_group);
     options.add(&controls.ranges_group);
@@ -116,7 +117,7 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         move |_| refresh()
     ));
 
-    let (page, runner) = task::page(&gettext("Split"), &gettext("Splitting…"), &options, toasts);
+    let (view, runner) = task::view(&gettext("Splitting…"), &options, tasks);
 
     controls.button.connect_clicked(glib::clone!(
         #[weak]
@@ -127,37 +128,79 @@ pub fn page(input: PathBuf, toasts: &adw::ToastOverlay) -> adw::NavigationPage {
         mode,
         #[strong]
         pages,
-        move |_| controls.split(&input, mode.get(), pages.get(), &runner)
-    ));
-
-    glib::spawn_future_local(glib::clone!(
-        #[weak]
-        mode_group,
-        #[weak]
-        controls,
-        async move {
-            match backend::page_count(&input).await {
-                Ok(count) => {
-                    pages.set(count);
-                    mode_group.set_description(Some(&ngettext_f(
-                        "The document has {count} page",
-                        "The document has {count} pages",
-                        count,
-                        &[],
-                    )));
-                    controls.first.set_range(1.0, count.into());
-                    controls.last.set_range(1.0, count.into());
-                    controls.last.set_value(count.into());
-                    refresh();
-                }
-                Err(error) => {
-                    mode_group.set_description(Some(&glib::markup_escape_text(&error.to_string())));
-                }
+        move |_| {
+            if let Some(input) = &*input.borrow() {
+                controls.split(input, mode.get(), pages.get(), &runner);
             }
         }
     ));
 
-    page
+    // Reads the number of pages of each file that is chosen.
+    let loading = Rc::new(Cell::new(None::<glib::JoinHandle<()>>));
+    workspace::watch_file(
+        selection,
+        glib::clone!(
+            #[weak]
+            mode_group,
+            #[weak]
+            controls,
+            #[strong]
+            loading,
+            move |path| {
+                if let Some(previous) = loading.take() {
+                    previous.abort();
+                }
+                input.replace(path.clone());
+                pages.set(0);
+                refresh();
+                let Some(path) = path else {
+                    mode_group.set_description(None);
+                    return;
+                };
+                mode_group.set_description(Some(&gettext("Reading the document…")));
+                loading.set(Some(glib::spawn_future_local(glib::clone!(
+                    #[weak]
+                    mode_group,
+                    #[weak]
+                    controls,
+                    #[strong]
+                    pages,
+                    #[strong]
+                    refresh,
+                    async move {
+                        match backend::page_count(&path).await {
+                            Ok(count) => {
+                                pages.set(count);
+                                mode_group.set_description(Some(&ngettext_f(
+                                    "The document has {count} page",
+                                    "The document has {count} pages",
+                                    count,
+                                    &[],
+                                )));
+                                controls.first.set_range(1.0, count.into());
+                                controls.last.set_range(1.0, count.into());
+                                controls.first.set_value(1.0);
+                                controls.last.set_value(count.into());
+                                refresh();
+                            }
+                            Err(error) => {
+                                mode_group.set_description(Some(&glib::markup_escape_text(
+                                    &error.to_string(),
+                                )));
+                            }
+                        }
+                    }
+                ))));
+            }
+        ),
+    );
+    view.connect_unrealize(move |_| {
+        if let Some(loading) = loading.take() {
+            loading.abort();
+        }
+    });
+
+    view.upcast()
 }
 
 impl Controls {

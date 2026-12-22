@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -8,30 +8,16 @@ use gtk::{gdk, gio, glib};
 use crate::i18n::{gettext, ngettext_f};
 use crate::{
     backend, files,
-    task::{self, Job},
-    widgets,
+    task::{self, Job, Tasks},
+    widgets, workspace,
 };
 
-pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPage {
-    let store = gio::ListStore::new::<gio::File>();
-    append(&store, inputs);
+pub fn view(selection: &gtk::SingleSelection, tasks: &Tasks) -> gtk::Widget {
+    let store = workspace::store(selection);
+    let list = file_list(selection);
 
-    let list = file_list(&store);
-
-    let add = gtk::Button::builder()
-        .child(
-            &adw::ButtonContent::builder()
-                .icon_name("list-add-symbolic")
-                .label(gettext("_Add Files…"))
-                .use_underline(true)
-                .build(),
-        )
-        .valign(gtk::Align::Center)
-        .css_classes(["flat"])
-        .build();
     let group = adw::PreferencesGroup::builder()
         .title(gettext("Files"))
-        .header_suffix(&add)
         .build();
     group.add(&list);
 
@@ -64,46 +50,13 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
     update(&store);
     store.connect_items_changed(move |store, _, _, _| update(store));
 
-    add.connect_clicked(glib::clone!(
-        #[weak]
-        store,
-        #[weak]
-        toasts,
-        move |button| {
-            let parent = button.root().and_downcast::<gtk::Window>();
-            glib::spawn_future_local(async move {
-                let chosen = files::open(parent.as_ref(), &toasts).await;
-                append(&store, &files::local_pdfs(&chosen, &toasts));
-            });
-        }
-    ));
-
-    // Files dropped here are added, instead of starting over with them.
-    let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
-    drop.connect_drop(glib::clone!(
-        #[weak]
-        store,
-        #[weak]
-        toasts,
-        #[upgrade_or]
-        false,
-        move |_, value, _, _| {
-            let Ok(dropped) = value.get::<gdk::FileList>() else {
-                return false;
-            };
-            append(&store, &files::local_pdfs(&dropped.files(), &toasts));
-            true
-        }
-    ));
-    options.add_controller(drop);
-
-    let (page, runner) = task::page(&gettext("Merge"), &gettext("Merging…"), &options, toasts);
+    let (view, runner) = task::view(&gettext("Merging…"), &options, tasks);
 
     button.connect_clicked(glib::clone!(
         #[weak]
         store,
         move |_| {
-            let inputs = paths(&store);
+            let inputs = workspace::path_list(&store);
             let job = Job {
                 dialog_title: gettext("Save Merged File"),
                 suggested_name: // Translators: name suggested for the new file, without the extension.
@@ -123,20 +76,18 @@ pub fn page(inputs: &[PathBuf], toasts: &adw::ToastOverlay) -> adw::NavigationPa
         }
     ));
 
-    page
+    view.upcast()
 }
 
-fn append(store: &gio::ListStore, paths: &[PathBuf]) {
-    let files: Vec<gio::File> = paths.iter().map(gio::File::for_path).collect();
-    store.extend_from_slice(&files);
-}
-
-fn paths(store: &gio::ListStore) -> Vec<PathBuf> {
-    store
-        .iter::<gio::File>()
-        .flatten()
-        .filter_map(|file| file.path())
-        .collect()
+/// Moves a file in the list, keeping the one chosen for the other tools.
+fn move_file(selection: &gtk::SingleSelection, from: i32, to: i32) -> bool {
+    let store = workspace::store(selection);
+    let chosen = selection.selected_item();
+    let moved = move_item(&store, from, to);
+    if let Some(position) = chosen.and_then(|chosen| store.find(&chosen)) {
+        selection.set_selected(position);
+    }
+    moved
 }
 
 /// Moves an item to another position. Returns whether anything changed.
@@ -153,23 +104,24 @@ fn move_item(store: &gio::ListStore, from: i32, to: i32) -> bool {
     true
 }
 
-fn file_list(store: &gio::ListStore) -> gtk::ListBox {
+fn file_list(selection: &gtk::SingleSelection) -> gtk::ListBox {
+    let store = workspace::store(selection);
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
 
     list.bind_model(
-        Some(store),
+        Some(&store),
         glib::clone!(
             #[weak]
             list,
             #[weak]
-            store,
+            selection,
             #[upgrade_or_panic]
             move |item| {
                 let file = item.downcast_ref::<gio::File>().expect("a list of files");
-                file_row(file, &list, &store).upcast()
+                file_row(file, &list, &selection).upcast()
             }
         ),
     );
@@ -197,7 +149,7 @@ fn file_list(store: &gio::ListStore) -> gtk::ListBox {
         #[weak]
         list,
         #[weak]
-        store,
+        selection,
         #[upgrade_or]
         false,
         move |_, value, _, y| {
@@ -208,7 +160,7 @@ fn file_list(store: &gio::ListStore) -> gtk::ListBox {
             };
             // The row may have been removed while it was being dragged.
             row.parent().as_ref() == Some(list.upcast_ref())
-                && move_item(&store, row.index(), target.index())
+                && move_file(&selection, row.index(), target.index())
         }
     ));
     list.add_controller(drop);
@@ -216,18 +168,12 @@ fn file_list(store: &gio::ListStore) -> gtk::ListBox {
     list
 }
 
-fn file_row(file: &gio::File, list: &gtk::ListBox, store: &gio::ListStore) -> adw::ActionRow {
-    let path = file.path().unwrap_or_default();
-    let folder = files::folder(&path).unwrap_or_default();
-
-    let row = adw::ActionRow::builder()
-        .use_markup(false)
-        .title_lines(1)
-        .subtitle_lines(1)
-        .build();
-    // Set after disabling markup: file names are plain text.
-    row.set_title(&files::name(&path));
-    row.set_subtitle(&folder.to_string_lossy());
+fn file_row(
+    file: &gio::File,
+    list: &gtk::ListBox,
+    selection: &gtk::SingleSelection,
+) -> adw::ActionRow {
+    let row = workspace::file_row(file);
 
     let handle = gtk::Image::from_icon_name("list-drag-handle-symbolic");
     handle.add_css_class("dim-label");
@@ -245,26 +191,10 @@ fn file_row(file: &gio::File, list: &gtk::ListBox, store: &gio::ListStore) -> ad
         .build();
     row.add_suffix(&menu_button);
 
-    let remove = gtk::Button::builder()
-        .icon_name("list-remove-symbolic")
-        .tooltip_text(gettext("Remove"))
-        .valign(gtk::Align::Center)
-        .css_classes(["flat"])
-        .build();
-    remove.connect_clicked(glib::clone!(
-        #[weak]
-        row,
-        #[weak]
-        store,
-        move |_| {
-            if let Ok(index) = u32::try_from(row.index()) {
-                store.remove(index);
-            }
-        }
-    ));
+    let remove = workspace::remove_button(&row, &workspace::store(selection));
     row.add_suffix(&remove);
 
-    add_move_actions(&row, &menu_button, list, store);
+    add_move_actions(&row, &menu_button, list, selection);
     add_drag_source(&row);
     row
 }
@@ -274,7 +204,7 @@ fn add_move_actions(
     row: &adw::ActionRow,
     menu_button: &gtk::MenuButton,
     list: &gtk::ListBox,
-    store: &gio::ListStore,
+    selection: &gtk::SingleSelection,
 ) {
     let actions = gio::SimpleActionGroup::new();
     let shortcuts = gtk::ShortcutController::new();
@@ -286,10 +216,10 @@ fn add_move_actions(
             #[weak]
             list,
             #[weak]
-            store,
+            selection,
             move || {
                 let target = row.index() + offset;
-                if move_item(&store, row.index(), target)
+                if move_file(&selection, row.index(), target)
                     && let Some(moved) = list.row_at_index(target)
                 {
                     // Moving creates a new row: keep the focus on the file.
@@ -310,10 +240,11 @@ fn add_move_actions(
             #[weak]
             row,
             #[weak]
-            store,
+            selection,
             move |_| {
                 let target = row.index() + offset;
-                action.set_enabled((0..store.n_items() as i32).contains(&target));
+                let count = selection.n_items() as i32;
+                action.set_enabled((0..count).contains(&target));
             }
         ));
 
@@ -359,9 +290,10 @@ mod tests {
     #[test]
     fn moves_items() {
         let store = gio::ListStore::new::<gio::File>();
-        append(&store, &["/a", "/b", "/c"].map(PathBuf::from));
+        let files = ["/a", "/b", "/c"].map(gio::File::for_path);
+        store.extend_from_slice(&files);
         let order = || {
-            paths(&store)
+            workspace::path_list(&store)
                 .iter()
                 .map(|path| files::name(path))
                 .collect::<String>()

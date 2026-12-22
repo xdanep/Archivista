@@ -4,7 +4,7 @@
 //! cancelling, and reporting the result.
 
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     path::{Path, PathBuf},
     rc::Rc,
 };
@@ -13,7 +13,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::i18n::{gettext, gettext_f, ngettext_f};
-use crate::{backend::Error, files, window};
+use crate::{backend::Error, files};
 
 /// A single file that a tool is about to save.
 pub struct Job {
@@ -39,24 +39,59 @@ struct Destination {
 
 type Handle = Rc<RefCell<Option<glib::JoinHandle<()>>>>;
 
-/// Runs one task at a time on a tool page. Holds weak references, so it can be
-/// kept by the widgets of that same page.
+/// What the tools of a page share: where to show messages, and how many tasks
+/// are running. The page cannot be left while any is.
+#[derive(Clone)]
+pub struct Tasks {
+    page: glib::WeakRef<adw::NavigationPage>,
+    toasts: glib::WeakRef<adw::ToastOverlay>,
+    running: Rc<Cell<u32>>,
+}
+
+impl Tasks {
+    pub fn new(page: &adw::NavigationPage, toasts: &adw::ToastOverlay) -> Self {
+        Self {
+            page: page.downgrade(),
+            toasts: toasts.downgrade(),
+            running: Rc::default(),
+        }
+    }
+
+    pub fn is_running(&self) -> bool {
+        self.running.get() > 0
+    }
+
+    fn set_running(&self, running: bool) {
+        let count = if running {
+            self.running.get() + 1
+        } else {
+            self.running.get().saturating_sub(1)
+        };
+        self.running.set(count);
+        if let Some(page) = self.page.upgrade() {
+            page.set_can_pop(count == 0);
+        }
+    }
+}
+
+/// Runs one task at a time for a tool. Holds weak references, so it can be
+/// kept by the widgets of that same tool.
 #[derive(Clone)]
 pub struct Runner {
-    page: glib::WeakRef<adw::NavigationPage>,
     stack: glib::WeakRef<gtk::Stack>,
-    toasts: glib::WeakRef<adw::ToastOverlay>,
+    progress_bar: glib::WeakRef<gtk::ProgressBar>,
+    tasks: Tasks,
+    busy: Rc<Cell<bool>>,
     handle: Handle,
 }
 
-/// Creates the page of a tool. `options` is replaced by a progress view while a
+/// Creates the view of a tool. `options` is replaced by a progress view while a
 /// task is running.
-pub fn page(
-    title: &str,
+pub fn view(
     progress_title: &str,
     options: &impl IsA<gtk::Widget>,
-    toasts: &adw::ToastOverlay,
-) -> (adw::NavigationPage, Runner) {
+    tasks: &Tasks,
+) -> (gtk::Stack, Runner) {
     let cancel = gtk::Button::builder()
         .label(gettext("_Cancel"))
         .use_underline(true)
@@ -64,17 +99,26 @@ pub fn page(
         .css_classes(["pill"])
         .build();
 
+    // Only for tasks that report their progress.
+    let progress_bar = gtk::ProgressBar::builder()
+        .show_text(true)
+        .visible(false)
+        .build();
+
     let stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
         .build();
     stack.add_named(options, Some("options"));
-    stack.add_named(&progress(progress_title, &cancel), Some("progress"));
+    stack.add_named(
+        &progress(progress_title, &progress_bar, &cancel),
+        Some("progress"),
+    );
 
-    let page = window::page(title, &adw::HeaderBar::new(), &stack);
     let runner = Runner {
-        page: page.downgrade(),
         stack: stack.downgrade(),
-        toasts: toasts.downgrade(),
+        progress_bar: progress_bar.downgrade(),
+        tasks: tasks.clone(),
+        busy: Rc::default(),
         handle: Handle::default(),
     };
 
@@ -90,7 +134,7 @@ pub fn page(
         move |_| runner.cancel()
     ));
 
-    (page, runner)
+    (stack, runner)
 }
 
 impl Runner {
@@ -100,9 +144,9 @@ impl Runner {
     where
         F: AsyncFnOnce(&Path) -> Result<String, Error> + 'static,
     {
-        let choose = async move |page: &adw::NavigationPage, toasts: &adw::ToastOverlay| {
+        let choose = async move |parent: &gtk::Stack, toasts: &adw::ToastOverlay| {
             let path = files::save(
-                page.root().and_downcast().as_ref(),
+                parent.root().and_downcast().as_ref(),
                 toasts,
                 &job.dialog_title,
                 &job.suggested_name,
@@ -123,16 +167,16 @@ impl Runner {
     where
         F: AsyncFnOnce(&Path) -> Result<String, Error> + 'static,
     {
-        let choose = async move |page: &adw::NavigationPage, toasts: &adw::ToastOverlay| {
+        let choose = async move |parent: &gtk::Stack, toasts: &adw::ToastOverlay| {
             let path = files::choose_folder(
-                page.root().and_downcast().as_ref(),
+                parent.root().and_downcast().as_ref(),
                 toasts,
                 &job.dialog_title,
                 job.folder.as_deref(),
             )
             .await?;
             let existing = existing(&path, &job.names);
-            if !existing.is_empty() && !confirm_replace(page, &existing).await {
+            if !existing.is_empty() && !confirm_replace(parent, &existing).await {
                 return None;
             }
             Some(Destination {
@@ -145,16 +189,17 @@ impl Runner {
 
     fn start<C, F>(&self, failure_heading: String, choose: C, work: F)
     where
-        C: AsyncFnOnce(&adw::NavigationPage, &adw::ToastOverlay) -> Option<Destination> + 'static,
+        C: AsyncFnOnce(&gtk::Stack, &adw::ToastOverlay) -> Option<Destination> + 'static,
         F: AsyncFnOnce(&Path) -> Result<String, Error> + 'static,
     {
         let runner = self.clone();
         let handle = glib::spawn_future_local(async move {
-            let (Some(page), Some(toasts)) = (runner.page.upgrade(), runner.toasts.upgrade())
+            let (Some(stack), Some(toasts)) =
+                (runner.stack.upgrade(), runner.tasks.toasts.upgrade())
             else {
                 return;
             };
-            let Some(destination) = choose(&page, &toasts).await else {
+            let Some(destination) = choose(&stack, &toasts).await else {
                 return;
             };
 
@@ -162,9 +207,15 @@ impl Runner {
             let result = work(&destination.path).await;
             runner.set_busy(false);
 
+            // Some tasks do not create every file, such as the first one.
+            let shown = if destination.result.exists() {
+                destination.result
+            } else {
+                destination.path
+            };
             match result {
-                Ok(message) => toasts.add_toast(success_toast(&message, &destination.result)),
-                Err(error) => show_error(&page, &failure_heading, &error),
+                Ok(message) => toasts.add_toast(success_toast(&message, &shown)),
+                Err(error) => show_error(&stack, &failure_heading, &error),
             }
         });
         self.handle.replace(Some(handle));
@@ -177,9 +228,24 @@ impl Runner {
         self.set_busy(false);
     }
 
+    /// Shows how much of the task is done, from 0 to 1, described by `text`.
+    pub fn set_progress(&self, fraction: f64, text: &str) {
+        if let Some(progress_bar) = self.progress_bar.upgrade() {
+            progress_bar.set_fraction(fraction);
+            progress_bar.set_text(Some(text));
+            progress_bar.set_visible(true);
+        }
+    }
+
     fn set_busy(&self, busy: bool) {
-        if let (Some(page), Some(stack)) = (self.page.upgrade(), self.stack.upgrade()) {
-            page.set_can_pop(!busy);
+        if self.busy.replace(busy) == busy {
+            return;
+        }
+        if let Some(progress_bar) = self.progress_bar.upgrade() {
+            progress_bar.set_visible(false);
+        }
+        self.tasks.set_running(busy);
+        if let Some(stack) = self.stack.upgrade() {
             stack.set_visible_child_name(if busy { "progress" } else { "options" });
         }
     }
@@ -193,7 +259,7 @@ fn existing<'a>(folder: &Path, names: &'a [String]) -> Vec<&'a str> {
         .collect()
 }
 
-async fn confirm_replace(page: &adw::NavigationPage, existing: &[&str]) -> bool {
+async fn confirm_replace(parent: &gtk::Stack, existing: &[&str]) -> bool {
     let (heading, body) = match existing {
         [name] => (
             gettext("Replace File?"),
@@ -221,18 +287,30 @@ async fn confirm_replace(page: &adw::NavigationPage, existing: &[&str]) -> bool 
     dialog.set_response_appearance("replace", adw::ResponseAppearance::Destructive);
     dialog.set_default_response(Some("cancel"));
     dialog.set_close_response("cancel");
-    dialog.choose_future(Some(page)).await == "replace"
+    dialog.choose_future(Some(parent)).await == "replace"
 }
 
-fn progress(title: &str, cancel: &gtk::Button) -> adw::StatusPage {
+fn progress(title: &str, progress_bar: &gtk::ProgressBar, cancel: &gtk::Button) -> adw::StatusPage {
     let spinner = gtk::Spinner::builder()
         .spinning(true)
         .width_request(48)
         .height_request(48)
         .halign(gtk::Align::Center)
         .build();
+    // The progress bar, when there is one, already shows that work is going on.
+    progress_bar
+        .bind_property("visible", &spinner, "visible")
+        .invert_boolean()
+        .sync_create()
+        .build();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 36);
     content.append(&spinner);
+    content.append(
+        &adw::Clamp::builder()
+            .maximum_size(300)
+            .child(progress_bar)
+            .build(),
+    );
     content.append(cancel);
 
     adw::StatusPage::builder()
@@ -262,12 +340,12 @@ fn success_toast(message: &str, output: &Path) -> adw::Toast {
     toast
 }
 
-fn show_error(page: &adw::NavigationPage, heading: &str, error: &Error) {
+fn show_error(parent: &gtk::Stack, heading: &str, error: &Error) {
     let heading = match error {
         Error::NotSmaller => &gettext("File Not Compressed"),
         _ => heading,
     };
     let dialog = adw::AlertDialog::new(Some(heading), Some(&error.to_string()));
     dialog.add_response("close", &gettext("_Close"));
-    dialog.present(Some(page));
+    dialog.present(Some(parent));
 }
