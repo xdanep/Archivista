@@ -99,8 +99,12 @@ fn move_item(store: &gio::ListStore, from: i32, to: i32) -> bool {
     let Some(item) = store.item(from as u32) else {
         return false;
     };
-    store.remove(from as u32);
-    store.insert(to as u32, &item);
+    // A single change, so that the selections keep the chosen file.
+    let (first, last) = (from.min(to) as u32, from.max(to) as u32);
+    let mut items: Vec<glib::Object> = (first..=last).filter_map(|i| store.item(i)).collect();
+    items.remove(from as usize - first as usize);
+    items.insert(to as usize - first as usize, item);
+    store.splice(first, last - first + 1, &items);
     true
 }
 
@@ -307,5 +311,60 @@ mod tests {
         assert!(!move_item(&store, 2, 3));
         assert!(!move_item(&store, 1, 1));
         assert_eq!(order(), "bac");
+    }
+
+    fn combo_row(widget: &gtk::Widget) -> Option<adw::ComboRow> {
+        if let Some(row) = widget.downcast_ref::<adw::ComboRow>() {
+            return Some(row.clone());
+        }
+        std::iter::successors(widget.first_child(), |child| child.next_sibling())
+            .find_map(|child| combo_row(&child))
+    }
+
+    /// Changing the list used to crash GTK when other tools show the chosen file.
+    /// A single test, since GTK only works from the thread that started it.
+    #[test]
+    fn keeps_the_selections_in_sync() {
+        if adw::init().is_err() {
+            eprintln!("Skipped: there is no display");
+            return;
+        }
+        let settle = || while glib::MainContext::default().iteration(false) {};
+
+        for chosen in 0..4 {
+            for from in 0..4 {
+                // Without a target, the file is removed.
+                for to in (0..4).map(Some).chain([None]) {
+                    let store = gio::ListStore::new::<gio::File>();
+                    store.extend_from_slice(&["/a", "/b", "/c", "/d"].map(gio::File::for_path));
+                    let selection = gtk::SingleSelection::new(Some(store.clone()));
+                    let groups = [(); 2].map(|_| workspace::file_group(&selection));
+                    let rows = groups
+                        .each_ref()
+                        .map(|group| combo_row(group.upcast_ref()).expect("a row to choose"));
+                    let _list = file_list(&selection);
+
+                    rows[0].set_selected(chosen);
+                    settle();
+                    assert_eq!(selection.selected(), chosen);
+                    let file = selection.selected_item();
+
+                    match to {
+                        Some(to) => {
+                            move_file(&selection, from, to);
+                        }
+                        None => store.remove(from as u32),
+                    }
+                    settle();
+
+                    if to.is_some() || from as u32 != chosen {
+                        assert_eq!(selection.selected_item(), file);
+                    }
+                    for row in &rows {
+                        assert_eq!(row.selected(), selection.selected());
+                    }
+                }
+            }
+        }
     }
 }

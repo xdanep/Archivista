@@ -237,11 +237,35 @@ pub fn file_group(selection: &gtk::SingleSelection) -> adw::PreferencesGroup {
         .model(&store(selection))
         .expression(&name)
         .build();
-    selection
-        .bind_property("selected", &row, "selected")
-        .bidirectional()
-        .sync_create()
-        .build();
+    row.set_selected(selection.selected());
+    // Not a property binding: it would change a selection while the list is still
+    // telling the others about a moved or removed file, which crashes GTK.
+    selection.connect_selected_notify(glib::clone!(
+        #[weak]
+        row,
+        move |selection| {
+            glib::idle_add_local_once(glib::clone!(
+                #[weak]
+                selection,
+                #[weak]
+                row,
+                move || row.set_selected(selection.selected())
+            ));
+        }
+    ));
+    row.connect_selected_notify(glib::clone!(
+        #[weak]
+        selection,
+        move |row| {
+            glib::idle_add_local_once(glib::clone!(
+                #[weak]
+                selection,
+                #[weak]
+                row,
+                move || selection.set_selected(row.selected())
+            ));
+        }
+    ));
 
     let group = adw::PreferencesGroup::new();
     group.add(&row);
