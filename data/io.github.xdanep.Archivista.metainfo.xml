@@ -42,24 +42,30 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/compress.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.1/data/screenshots/compress.png</image>
       <caption>Compress several files at once</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/merge.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.1/data/screenshots/merge.png</image>
       <caption>Merge files in any order</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/split.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.1/data/screenshots/split.png</image>
       <caption>Split a document by page ranges</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.0/data/screenshots/rotate.png</image>
+      <image>https://raw.githubusercontent.com/xdanep/Archivista/v0.2.1/data/screenshots/rotate.png</image>
       <caption>Rotate with a preview</caption>
     </screenshot>
   </screenshots>
 
   <releases>
+    <release version="0.2.1" date="2026-12-22">
+      <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.2.1</url>
+      <description>
+        <p>Fixes a crash when rearranging or removing files.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-21">
       <url type="details">https://github.com/xdanep/Archivista/releases/tag/v0.2.0</url>
       <description>

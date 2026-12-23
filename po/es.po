@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-21 19:54-0600\n"
+"POT-Creation-Date: 2026-12-22 17:50-0600\n"
 "PO-Revision-Date: 2026-12-19 13:27-0600\n"
 "Last-Translator: Aniel Castañeda Borrego\n"
 "Language-Team: Spanish\n"
@@ -43,8 +43,6 @@ msgid "Archivista takes care of the everyday paperwork with PDF files."
 msgstr "Archivista te ayuda a trabajar con archivos PDF."
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:16
-#, fuzzy
-#| msgid "Compress files with four levels of quality"
 msgid "Compress several files at once, with four levels of quality"
 msgstr "Comprime varios archivos de una vez, con cuatro niveles de calidad"
 
@@ -61,8 +59,6 @@ msgid "Rotate documents with a preview of the result"
 msgstr "Gira documentos con una vista previa del resultado"
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:46
-#, fuzzy
-#| msgid "Join several PDF files into one"
 msgid "Compress several files at once"
 msgstr "Comprime varios archivos de una vez"
 
@@ -79,18 +75,22 @@ msgid "Rotate with a preview"
 msgstr "Gira con vista previa"
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:66
-msgid "The tools are now tabs, and you can add more files at any time. Several files can be compressed at once."
-msgstr "Las herramientras ahora son pestañas, y puedes añadir más archivos en cualquier momento. Se pueden comprimir varios archivos de una vez."
+msgid "Fixes a crash when rearranging or removing files."
+msgstr "Corrige un cierre inesperado al reordenar o quitar archivos."
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:72
+msgid "The tools are now tabs, and you can add more files at any time. Several files can be compressed at once."
+msgstr "Las herramientas ahora son pestañas, y puedes añadir más archivos en cualquier momento. Se pueden comprimir varios archivos de una vez."
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:78
 msgid "Archivista is now also available as a Flatpak."
 msgstr "Archivista ahora también está disponible como Flatpak."
 
-#: data/io.github.xdanep.Archivista.metainfo.xml:78
+#: data/io.github.xdanep.Archivista.metainfo.xml:84
 msgid "You can now open PDF files with Archivista from the file manager."
 msgstr "Ahora puedes abrir archivos PDF con Archivista desde el explorador de archivos."
 
-#: data/io.github.xdanep.Archivista.metainfo.xml:84
+#: data/io.github.xdanep.Archivista.metainfo.xml:90
 msgid "First version of Archivista."
 msgstr "Primera versión de Archivista."
 
@@ -282,15 +282,15 @@ msgid_plural "Created a PDF with {count} pages"
 msgstr[0] "Se creó un PDF con {count} página"
 msgstr[1] "Se creó un PDF con {count} páginas"
 
-#: src/merge.rs:183
+#: src/merge.rs:187
 msgid "Move _Up"
 msgstr "Mover _arriba"
 
-#: src/merge.rs:184
+#: src/merge.rs:188
 msgid "Move _Down"
 msgstr "Mover a_bajo"
 
-#: src/merge.rs:187
+#: src/merge.rs:191
 msgid "Move"
 msgstr "Mover"
 
@@ -579,7 +579,7 @@ msgstr "Añadir archivos"
 msgid "File"
 msgstr "Archivo"
 
-#: src/workspace.rs:271
+#: src/workspace.rs:295
 msgid "Remove"
 msgstr "Quitar"
 

@@ -3,3 +3,4 @@
 /.flatpak-builder/
 /target/
 *.flatpak
+CLAUDE.local.md
