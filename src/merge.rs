@@ -16,9 +16,7 @@ pub fn view(selection: &gtk::SingleSelection, tasks: &Tasks) -> gtk::Widget {
     let store = workspace::store(selection);
     let list = file_list(selection);
 
-    let group = adw::PreferencesGroup::builder()
-        .title(gettext("Files"))
-        .build();
+    let group = workspace::files_group(&store);
     group.add(&list);
 
     let button = widgets::action_button(&gettext("_Merge…"));
@@ -330,6 +328,19 @@ mod tests {
             return;
         }
         let settle = || while glib::MainContext::default().iteration(false) {};
+
+        for chosen in 0..3 {
+            let store = gio::ListStore::new::<gio::File>();
+            store.extend_from_slice(&["/a", "/b", "/c"].map(gio::File::for_path));
+            let selection = gtk::SingleSelection::new(Some(store.clone()));
+            let _group = workspace::file_group(&selection);
+            let _list = file_list(&selection);
+            selection.set_selected(chosen);
+            settle();
+            store.remove_all();
+            settle();
+            assert_eq!(selection.selected_item(), None);
+        }
 
         for chosen in 0..4 {
             for from in 0..4 {

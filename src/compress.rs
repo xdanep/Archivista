@@ -63,9 +63,7 @@ pub fn view(selection: &gtk::SingleSelection, tasks: &Tasks) -> gtk::Widget {
             }
         ),
     );
-    let files_group = adw::PreferencesGroup::builder()
-        .title(gettext("Files"))
-        .build();
+    let files_group = workspace::files_group(&store);
     files_group.add(&list);
 
     let button = widgets::action_button(&gettext("_Compress…"));

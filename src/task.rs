@@ -39,26 +39,61 @@ struct Destination {
 
 type Handle = Rc<RefCell<Option<glib::JoinHandle<()>>>>;
 
-/// What the tools of a page share: where to show messages, and how many tasks
-/// are running. The page cannot be left while any is.
+/// What the tools of a page share: the open files, where to show messages, and
+/// how many tasks are running.
 #[derive(Clone)]
 pub struct Tasks {
     page: glib::WeakRef<adw::NavigationPage>,
+    store: glib::WeakRef<gio::ListStore>,
     toasts: glib::WeakRef<adw::ToastOverlay>,
     running: Rc<Cell<u32>>,
 }
 
 impl Tasks {
-    pub fn new(page: &adw::NavigationPage, toasts: &adw::ToastOverlay) -> Self {
+    pub fn new(
+        page: &adw::NavigationPage,
+        store: &gio::ListStore,
+        toasts: &adw::ToastOverlay,
+    ) -> Self {
         Self {
             page: page.downgrade(),
+            store: store.downgrade(),
             toasts: toasts.downgrade(),
             running: Rc::default(),
         }
     }
 
-    pub fn is_running(&self) -> bool {
-        self.running.get() > 0
+    /// Goes back to the welcome page if there are no files left. While a task is
+    /// running, it waits for it to finish.
+    pub fn leave_if_empty(&self) {
+        if !self.is_done() {
+            return;
+        }
+        // Not while the button that removed the file is handling it.
+        let tasks = self.clone();
+        glib::idle_add_local_once(move || {
+            // Files may have been added in the meantime.
+            if !tasks.is_done() {
+                return;
+            }
+            if let Some(navigation) = tasks
+                .page
+                .upgrade()
+                .and_then(|page| page.ancestor(adw::NavigationView::static_type()))
+                .and_downcast::<adw::NavigationView>()
+            {
+                navigation.pop_to_tag("welcome");
+            }
+        });
+    }
+
+    /// Whether there are no files left and no task is running.
+    fn is_done(&self) -> bool {
+        let empty = self
+            .store
+            .upgrade()
+            .is_none_or(|store| store.n_items() == 0);
+        empty && self.running.get() == 0
     }
 
     fn set_running(&self, running: bool) {
@@ -68,9 +103,7 @@ impl Tasks {
             self.running.get().saturating_sub(1)
         };
         self.running.set(count);
-        if let Some(page) = self.page.upgrade() {
-            page.set_can_pop(count == 0);
-        }
+        self.leave_if_empty();
     }
 }
 

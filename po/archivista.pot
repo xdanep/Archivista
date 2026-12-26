@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-22 17:50-0600\n"
+"POT-Creation-Date: 2026-12-25 22:08-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -149,65 +149,61 @@ msgstr ""
 msgid "300 dpi images and original colors, for professional printing"
 msgstr ""
 
-#: src/compress.rs:67 src/merge.rs:20
-msgid "Files"
-msgstr ""
-
-#: src/compress.rs:71
+#: src/compress.rs:69
 msgid "_Compress…"
 msgstr ""
 
-#: src/compress.rs:78
+#: src/compress.rs:76
 msgid "Quality"
 msgstr ""
 
-#: src/compress.rs:94
+#: src/compress.rs:92
 #, python-brace-format
 msgid "{count} file will be compressed"
 msgid_plural "{count} files will be compressed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/compress.rs:104
+#: src/compress.rs:102
 msgid "Compressing…"
 msgstr ""
 
-#: src/compress.rs:124
+#: src/compress.rs:122
 msgid "Save Compressed File"
 msgstr ""
 
-#: src/compress.rs:127
+#: src/compress.rs:125
 msgid "Could Not Compress the File"
 msgstr ""
 
-#: src/compress.rs:132
+#: src/compress.rs:130
 #, python-brace-format
 msgid "Reduced from {before} to {after}"
 msgstr ""
 
-#: src/compress.rs:146 src/split.rs:297
+#: src/compress.rs:144 src/split.rs:297
 msgid "Choose Where to Save the Files"
 msgstr ""
 
-#: src/compress.rs:149
+#: src/compress.rs:147
 msgid "Could Not Compress All the Files"
 msgstr ""
 
-#: src/compress.rs:159
+#: src/compress.rs:157
 #, python-brace-format
 msgid "{done} of {count} file compressed"
 msgid_plural "{done} of {count} files compressed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/compress.rs:208
+#: src/compress.rs:206
 #, python-brace-format
 msgid "Compressed {count} file, from {before} to {after}."
 msgid_plural "Compressed {count} files, from {before} to {after}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/compress.rs:219
+#: src/compress.rs:217
 #, python-brace-format
 msgid "{count} file could not be made smaller."
 msgid_plural "{count} files could not be made smaller."
@@ -215,7 +211,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: name suggested for the new file, without the extension.
-#: src/compress.rs:258
+#: src/compress.rs:256
 #, python-brace-format
 msgid "{name}-compressed"
 msgstr ""
@@ -247,51 +243,51 @@ msgid_plural "{count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/merge.rs:24
+#: src/merge.rs:22
 msgid "_Merge…"
 msgstr ""
 
-#: src/merge.rs:44
+#: src/merge.rs:42
 msgid "They are joined in this order. Drag to rearrange them."
 msgstr ""
 
-#: src/merge.rs:46
+#: src/merge.rs:44
 msgid "Add at least two files to merge them"
 msgstr ""
 
-#: src/merge.rs:53
+#: src/merge.rs:51
 msgid "Merging…"
 msgstr ""
 
-#: src/merge.rs:61
+#: src/merge.rs:59
 msgid "Save Merged File"
 msgstr ""
 
 #. Translators: name suggested for the new file, without the extension.
-#: src/merge.rs:63
+#: src/merge.rs:61
 msgid "merged"
 msgstr ""
 
-#: src/merge.rs:65
+#: src/merge.rs:63
 msgid "Could Not Merge the Files"
 msgstr ""
 
-#: src/merge.rs:70
+#: src/merge.rs:68
 #, python-brace-format
 msgid "Created a PDF with {count} page"
 msgid_plural "Created a PDF with {count} pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/merge.rs:187
+#: src/merge.rs:185
 msgid "Move _Up"
 msgstr ""
 
-#: src/merge.rs:188
+#: src/merge.rs:186
 msgid "Move _Down"
 msgstr ""
 
-#: src/merge.rs:191
+#: src/merge.rs:189
 msgid "Move"
 msgstr ""
 
@@ -481,47 +477,47 @@ msgid_plural "Created {count} PDFs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/task.rs:96 src/task.rs:284
+#: src/task.rs:129 src/task.rs:317
 msgid "_Cancel"
 msgstr ""
 
-#: src/task.rs:265
+#: src/task.rs:298
 msgid "Replace File?"
 msgstr ""
 
-#: src/task.rs:267
+#: src/task.rs:300
 #, python-brace-format
 msgid "“{name}” already exists in that folder. Its contents will be lost."
 msgstr ""
 
-#: src/task.rs:272
+#: src/task.rs:305
 msgid "Replace Files?"
 msgstr ""
 
-#: src/task.rs:274
+#: src/task.rs:307
 #, python-brace-format
 msgid "“{name}” and {count} more file already exist in that folder. Their contents will be lost."
 msgid_plural "“{name}” and {count} more files already exist in that folder. Their contents will be lost."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/task.rs:285
+#: src/task.rs:318
 msgid "_Replace"
 msgstr ""
 
-#: src/task.rs:318
+#: src/task.rs:351
 msgid "Large files can take several minutes"
 msgstr ""
 
-#: src/task.rs:326
+#: src/task.rs:359
 msgid "Show in Files"
 msgstr ""
 
-#: src/task.rs:345
+#: src/task.rs:378
 msgid "File Not Compressed"
 msgstr ""
 
-#: src/task.rs:349
+#: src/task.rs:382
 msgid "_Close"
 msgstr ""
 
@@ -556,30 +552,38 @@ msgstr ""
 msgid "Based on"
 msgstr ""
 
-#: src/workspace.rs:45
+#: src/workspace.rs:47
 msgid "Compress"
 msgstr ""
 
-#: src/workspace.rs:51
+#: src/workspace.rs:53
 msgid "Split"
 msgstr ""
 
-#: src/workspace.rs:57
+#: src/workspace.rs:59
 msgid "Merge"
 msgstr ""
 
-#: src/workspace.rs:63
+#: src/workspace.rs:65
 msgid "Rotate"
 msgstr ""
 
-#: src/workspace.rs:78
+#: src/workspace.rs:80
 msgid "Add Files"
 msgstr ""
 
-#: src/workspace.rs:236
+#: src/workspace.rs:217
 msgid "File"
 msgstr ""
 
-#: src/workspace.rs:295
+#: src/workspace.rs:260
+msgid "Remove All"
+msgstr ""
+
+#: src/workspace.rs:271
+msgid "Files"
+msgstr ""
+
+#: src/workspace.rs:296
 msgid "Remove"
 msgstr ""

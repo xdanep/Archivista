@@ -32,11 +32,13 @@ impl Workspace {
         // The file of the tools that work on one, shared by all of them.
         let selection = gtk::SingleSelection::new(Some(store.clone()));
 
+        // There is no way back other than removing all the files.
         let page = adw::NavigationPage::builder()
             .title(APP_NAME)
             .tag(TAG)
+            .can_pop(false)
             .build();
-        let tasks = Tasks::new(&page, toasts);
+        let tasks = Tasks::new(&page, &store, toasts);
 
         let stack = adw::ViewStack::new();
         let views = [
@@ -114,28 +116,7 @@ impl Workspace {
         page.set_child(Some(&content));
 
         // Without files, the welcome page is shown again.
-        store.connect_items_changed(glib::clone!(
-            #[weak]
-            page,
-            move |store, _, _, _| {
-                if store.n_items() > 0 || tasks.is_running() {
-                    return;
-                }
-                // Not while the button that removed the file is handling it.
-                glib::idle_add_local_once(glib::clone!(
-                    #[weak]
-                    page,
-                    move || {
-                        if let Some(navigation) = page
-                            .ancestor(adw::NavigationView::static_type())
-                            .and_downcast::<adw::NavigationView>()
-                        {
-                            navigation.pop_to_tag("welcome");
-                        }
-                    }
-                ));
-            }
-        ));
+        store.connect_items_changed(move |_, _, _, _| tasks.leave_if_empty());
 
         Self { page, store }
     }
@@ -267,9 +248,29 @@ pub fn file_group(selection: &gtk::SingleSelection) -> adw::PreferencesGroup {
         }
     ));
 
-    let group = adw::PreferencesGroup::new();
+    let group = files_group(&store(selection));
     group.add(&row);
     group
+}
+
+/// The group that shows the open files in each tool, with a button to close them.
+pub fn files_group(store: &gio::ListStore) -> adw::PreferencesGroup {
+    let remove_all = gtk::Button::builder()
+        .icon_name("user-trash-symbolic")
+        .tooltip_text(gettext("Remove All"))
+        .valign(gtk::Align::Center)
+        .css_classes(["flat"])
+        .build();
+    remove_all.connect_clicked(glib::clone!(
+        #[weak]
+        store,
+        move |_| store.remove_all()
+    ));
+
+    adw::PreferencesGroup::builder()
+        .title(gettext("Files"))
+        .header_suffix(&remove_all)
+        .build()
 }
 
 /// A row that shows a file and its folder.
