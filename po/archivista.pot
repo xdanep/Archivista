@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-25 22:32-0600\n"
+"POT-Creation-Date: 2026-12-25 22:35-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -76,22 +76,26 @@ msgid "Rotate with a preview"
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:66
-msgid "Fixes a crash when rearranging or removing files."
+msgid "Every tool now has a button to remove all the files, which replaces the back button. The window also shows where to drop files while you drag them."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:72
-msgid "The tools are now tabs, and you can add more files at any time. Several files can be compressed at once."
+msgid "Fixes a crash when rearranging or removing files."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:78
-msgid "Archivista is now also available as a Flatpak."
+msgid "The tools are now tabs, and you can add more files at any time. Several files can be compressed at once."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:84
-msgid "You can now open PDF files with Archivista from the file manager."
+msgid "Archivista is now also available as a Flatpak."
 msgstr ""
 
 #: data/io.github.xdanep.Archivista.metainfo.xml:90
+msgid "You can now open PDF files with Archivista from the file manager."
+msgstr ""
+
+#: data/io.github.xdanep.Archivista.metainfo.xml:96
 msgid "First version of Archivista."
 msgstr ""
 
