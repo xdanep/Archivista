@@ -16,7 +16,23 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
     navigation.add(&welcome_page());
 
     let toasts = adw::ToastOverlay::new();
+    toasts.add_css_class("drop-area");
     toasts.set_child(Some(&navigation));
+
+    let drop_hint = drop_hint();
+    drop_hint.connect_reveal_child_notify(glib::clone!(
+        #[weak]
+        toasts,
+        move |hint| {
+            if hint.reveals_child() {
+                toasts.add_css_class("blurred");
+            } else {
+                toasts.remove_css_class("blurred");
+            }
+        }
+    ));
+    let content = gtk::Overlay::builder().child(&toasts).build();
+    content.add_overlay(&drop_hint);
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
@@ -25,7 +41,7 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
         .default_height(600)
         .width_request(360)
         .height_request(300)
-        .content(&toasts)
+        .content(&content)
         .build();
 
     let current = Current::default();
@@ -73,6 +89,11 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
     window.add_action_entries([open, add_uris, about]);
 
     let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
+    // Before the text entries, which would take the files as text.
+    drop.set_propagation_phase(gtk::PropagationPhase::Capture);
+    drop.bind_property("current-drop", &drop_hint, "reveal-child")
+        .transform_to(|_, drop: Option<gdk::Drop>| Some(drop.is_some()))
+        .build();
     drop.connect_drop(move |_, value, _, _| match value.get::<gdk::FileList>() {
         Ok(list) => {
             add(&list.files());
@@ -80,7 +101,7 @@ pub fn build(app: &adw::Application) -> adw::ApplicationWindow {
         }
         Err(_) => false,
     });
-    toasts.add_controller(drop);
+    content.add_controller(drop);
 
     window
 }
@@ -164,6 +185,21 @@ fn welcome_page() -> adw::NavigationPage {
     let page = page(APP_NAME, &header, &content);
     page.set_tag(Some("welcome"));
     page
+}
+
+/// Covers the window while files are dragged over it.
+fn drop_hint() -> gtk::Revealer {
+    let hint = adw::StatusPage::builder()
+        .icon_name("document-open-symbolic")
+        .title(gettext("Drop PDF Files Here"))
+        .css_classes(["drop-hint"])
+        .build();
+    // The files are dropped on what is below.
+    gtk::Revealer::builder()
+        .transition_type(gtk::RevealerTransitionType::Crossfade)
+        .can_target(false)
+        .child(&hint)
+        .build()
 }
 
 fn page(

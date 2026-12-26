@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Archivista\n"
 "Report-Msgid-Bugs-To: https://github.com/xdanep/Archivista/issues\n"
-"POT-Creation-Date: 2026-12-25 22:08-0600\n"
+"POT-Creation-Date: 2026-12-25 22:32-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -521,34 +521,38 @@ msgstr ""
 msgid "_Close"
 msgstr ""
 
-#: src/window.rs:128
+#: src/window.rs:149
 #, python-brace-format
 msgid "_About {app}"
 msgstr ""
 
-#: src/window.rs:133
+#: src/window.rs:154
 msgid "Main Menu"
 msgstr ""
 
-#: src/window.rs:141
+#: src/window.rs:162
 msgid "_Open Files…"
 msgstr ""
 
-#: src/window.rs:151
+#: src/window.rs:172
 msgid "Drag and drop PDF files here"
 msgstr ""
 
-#: src/window.rs:157
+#: src/window.rs:178
 #, python-brace-format
 msgid "About {app}"
 msgstr ""
 
+#: src/window.rs:194
+msgid "Drop PDF Files Here"
+msgstr ""
+
 #. Translators: write your name here, and optionally your website or email.
-#: src/window.rs:193
+#: src/window.rs:229
 msgid "translator-credits"
 msgstr ""
 
-#: src/window.rs:198
+#: src/window.rs:234
 msgid "Based on"
 msgstr ""
 

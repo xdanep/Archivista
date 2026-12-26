@@ -1,0 +1,15 @@
+/* Loaded by libadwaita, which looks for it in the resources of the app. */
+
+.drop-hint {
+  background-color: alpha(@accent_bg_color, 0.8);
+  color: @accent_fg_color;
+}
+
+/* What is below the hint. The time is the one that the hint takes to appear. */
+.drop-area {
+  transition: filter 250ms ease-out;
+}
+
+.drop-area.blurred {
+  filter: blur(8px);
+}
